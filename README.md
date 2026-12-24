@@ -1,2 +1,11 @@
-# Adawaty
-It's an assistant app. You can create QR, your can have a calculator, timer and more things. 
+# أدواتي | Adawaty
+
+منصة ذكية تجمع أدوات سريعة ومفيدة في مكان واحد.
+
+المميزات:
+- إنشاء QR Code
+- آلة حاسبة
+- مؤقت
+- أدوات ذكية أخرى
+
+اللغات: العربية والإنجليزية. 
