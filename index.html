@@ -80,6 +80,8 @@ function toggleTheme(){let l=document.body.classList.toggle("light");localStorag
 if(localStorage.theme=="light"){document.body.classList.add("light");$("themeBtn").textContent="🌙"}
 let xp=+localStorage.xp||0,favs=[],used=new Set(),cur="",tInt,sInt,elapsed=0,startAt=0,pickLock=false;
 try{let f=JSON.parse(localStorage.favs||"[]");if(Array.isArray(f))favs=f}catch(e){}
+const CUR={"🇸🇦 ريال سعودي SAR":1,"🇺🇸 دولار USD":3.75,"🇪🇺 يورو EUR":4.05,"🇬🇧 جنيه إسترليني GBP":4.75,"🇦🇪 درهم إماراتي AED":1.02,"🇰🇼 دينار كويتي KWD":12.2,"🇶🇦 ريال قطري QAR":1.03,"🇧🇭 دينار بحريني BHD":9.95,"🇴🇲 ريال عماني OMR":9.74,"🇪🇬 جنيه مصري EGP":.078,"🇹🇷 ليرة تركية TRY":.11,"🇯🇵 ين ياباني JPY":.025,"🇮🇳 روبية هندية INR":.045,"🇵🇰 روبية باكستانية PKR":.013,"🇵🇭 بيزو فلبيني PHP":.066,"🇮🇩 روبية إندونيسية IDR":.00023,"🇨🇳 يوان صيني CNY":.52,"🇨🇭 فرنك سويسري CHF":4.25,"🇨🇦 دولار كندي CAD":2.7,"🇦🇺 دولار أسترالي AUD":2.45};
+function curOptions(sel){return Object.keys(CUR).map(c=>`<option ${c==sel?"selected":""}>${c}</option>`).join("")}
 const T={
 calc:["🧮 الحاسبة",()=>`<input id="calcIn" readonly placeholder="0"><div class="res" id="o"></div><div class="keys">${["C","(",")","/","7","8","9","*","4","5","6","-","1","2","3","+","0",".","⌫","="].map(x=>`<button onclick="key('${x}')">${x}</button>`).join("")}</div>`],
 percent:["٪ النسبة",()=>two("200","15%","calc2('percent')")],
@@ -98,11 +100,11 @@ salary:["💼 حساب الراتب",()=>one("الراتب","salary()")],
 hijri:["📅 هجري / ميلادي",()=>`<input id="a" type="date"><button onclick="hijri()">حوّل</button><div class="res" id="o"></div>`],
 reverse:["🔁 عكس النص",()=>`<textarea id="a" rows="3"></textarea><button onclick="reverseText()">اعكس</button><div class="res" id="o"></div>`],
 color:["🎨 لون عشوائي",()=>`<div id="colorBox"></div><button onclick="color()">لون جديد</button><div class="res" id="o"></div>`],
-currency:["💱 العملات",()=>`<input id="a" type="number" placeholder="المبلغ"><select id="b"><option value="3.75">USD → SAR</option><option value=".2667">SAR → USD</option><option value="4.05">EUR → SAR</option><option value=".2469">SAR → EUR</option></select><button onclick="calc2('cur')">حوّل</button><div class="res" id="o"></div>`]};
+currency:["💱 العملات",()=>`<input id="a" type="number" placeholder="المبلغ"><select id="from">${curOptions("🇺🇸 دولار USD")}</select><select id="to">${curOptions("🇸🇦 ريال سعودي SAR")}</select><button onclick="convertCur()">حوّل 💱</button><div class="res" id="o"></div>`]};
 const ids=Object.keys(T);favs=favs.filter(id=>ids.includes(id));
 function one(p,f){return `<input id="a" type="number" placeholder="${p}"><button onclick="${f}">احسب</button><div class="res" id="o"></div>`}
 function two(p1,p2,f){return `<input id="a" type="number" placeholder="${p1}"><input id="b" type="number" placeholder="${p2}"><button onclick="${f}">احسب</button><div class="res" id="o"></div>`}
-const chal=["افوز في إكس أو ❌⭕","جيب أقل من 300ms ⚡","خلص الذاكرة بأقل من 20 حركة 🧠","جرب 5 أدوات 🧰","سو QR 🔳","اختر اسم عشوائي 🎲","اكتشف لونك 🎨"];
+const chal=["افوز في إكس أو ❌⭕","جيب أقل من 300ms ⚡","خلص الذاكرة بأقل من 20 حركة 🧠","سو QR وشاركه 🔳","اختر اسم عشوائي 🎲","اكتشف لونك اليوم 🎨","حوّل عملة غريبة 💱"];
 function party(n){if(window.confetti)confetti({particleCount:n,spread:100,origin:{y:.7}})}
 function showXP(){$("xpText").textContent="⭐ المستوى "+(Math.floor(xp/100)+1)+" · "+xp+" نقطة";
 $("fill").style.width=xp%100+"%";$("chal").textContent="🎯 تحدي اليوم: "+chal[new Date().getDate()%7]}
@@ -127,7 +129,10 @@ function key(k){let e=$("calcIn");if(k=="C"){e.value="";$("o").textContent=""}el
 else if(k=="="){try{let r=Function("return "+e.value)();$("o").textContent=isFinite(r)?r:"خطأ"}catch(x){$("o").textContent="خطأ"}}else e.value+=k}
 function calc2(t){let a=+$("a").value,b=$("b")?+$("b").value:0,r;
 if(t=="percent")r=a*b/100;if(t=="bmi")r=b?(a/(b/100)**2).toFixed(1):"خطأ";
-if(t=="zakat")r="الزكاة: "+(a*.025).toFixed(2);if(t=="cur")r=(a*b).toFixed(2);$("o").textContent=r}
+if(t=="zakat")r="الزكاة: "+(a*.025).toFixed(2);$("o").textContent=r}
+function convertCur(){let a=+$("a").value;if(!a){$("o").textContent="عبّ المبلغ";return}
+let r=a*CUR[$("from").value]/CUR[$("to").value];
+$("o").textContent=r.toLocaleString("en",{maximumFractionDigits:2})+" "+$("to").value.split(" ").pop()}
 function discount(){let p=+$("a").value,d=+$("b").value;
 $("o").innerHTML=d>100?"الخصم من 0 إلى 100":"بعد الخصم: "+(p-p*d/100).toFixed(2)+"<br>وفّرت: "+(p*d/100).toFixed(2)}
 function unit(){let v=+$("a").value;$("o").textContent={m:v/1000+" km",km:v*1000+" m",kg:v*1000+" g",c:(v*9/5+32).toFixed(2)+" °F",cm:(v/2.54).toFixed(2)+" inch"}[$("b").value]}
@@ -185,6 +190,6 @@ if(memOpen.length==2){memMoves++;let[a,b]=memOpen;
 if(mem[a].e==mem[b].e){mem[a].matched=mem[b].matched=true;memOpen=[];drawMem();
 if(mem.every(x=>x.matched)){$("memOut").textContent="خلصتها بـ "+memMoves+" حركة 🎉";party(200);addXP(30)}}
 else{memLock=true;drawMem();setTimeout(()=>{memOpen=[];memLock=false;drawMem()},700)}}}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=3');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=4');
 renderMenu();openTool("calc",false);drawXO();resetMem();showXP();
-</script></body></html> 
+</script></body></html>
