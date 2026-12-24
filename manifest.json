@@ -1,1 +1,18 @@
-{"name":"Adawaty","short_name":"Adawaty","id":".","start_url":".","scope":".","display":"standalone","lang":"ar","dir":"rtl","background_color":"#070b1a","theme_color":"#070b1a","icons":[{"src":"IMG-20261224-WA4534.jpg","sizes":"512x512","type":"image/jpeg","purpose":"any"}]}
+{
+  "name": "Adawaty",
+  "short_name": "Adawaty",
+  "description": "Tools and games",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b1a",
+  "theme_color": "#070b1a",
+  "icons": [
+    {
+      "src": "IMG-20261224-WA4534.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
