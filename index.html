@@ -1,8 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Adawaty</title><title>Adawaty</title>
-<link rel="icon" href="data:image/svg+xml,...">
-<script src="https://cdnjs...
+<title>Adawaty</title>
+<link rel="icon" href="data:image/svg+xml,[STRIPPED]">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
@@ -24,7 +23,13 @@ body.light .card{background:#fff}.result{font-size:26px;font-weight:900;text-ali
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{background:#1e293b;padding:17px 0;font-size:20px}
 .keys .op{background:#22c55e}.keys .eq{background:#f59e0b}#colorBox{height:110px;border-radius:16px}
 footer{text-align:center;color:#a5b4fc;padding:28px}
+#splash{position:fixed;inset:0;background:#070b1a;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:splashOut .6s ease 1.8s forwards}
+#splash .icon{font-size:90px;animation:zoom .7s ease}
+#splash .name{font-size:46px;font-weight:900;background:linear-gradient(90deg,#22c55e,#38bdf8,#f472b6);-webkit-background-clip:text;color:transparent}
+@keyframes zoom{from{transform:scale(.3);opacity:0}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
 </style></head><body>
+<div id="splash"><div class="icon">🧰</div><div class="name">Adawaty</div><div style="color:#a5b4fc;margin-top:8px">🏆 #1 Tools Platform</div></div>
 <div class="hero"><div class="badge">🏆 #1 TOOLS PLATFORM</div>
 <div class="logo">🧰 Adawaty</div><p class="sub" id="subtitle"></p>
 <div class="stats"><div class="stat"><b>18</b><span id="s1"></span></div>
@@ -60,40 +65,4 @@ return[`<input id="calc" readonly placeholder="0"><div class="result" id="calcOu
 `<input id="birth" type="date"><button onclick="doAge()">${t.calc}</button><div class="result" id="ageOut"></div>`,
 `<input id="weight" type="number" placeholder="kg"><input id="height" type="number" placeholder="cm"><button onclick="doBMI()">${t.calc}</button><div class="result" id="bmiOut"></div>`,
 `<input id="zakatMoney" type="number" placeholder="10000"><button onclick="doZakat()">${t.calc}</button><div class="result" id="zakatOut"></div>`,
-`<input id="salaryVal" type="number" placeholder="6000"><button onclick="doSalary()">${t.calc}</button><div class="result" id="salaryOut"></div>`,
-`<input id="hijriDate" type="date"><button onclick="doHijri()">${t.convert}</button><div class="result" id="hijriOut"></div>`,
-`<textarea id="revText" rows="3"></textarea><button onclick="revOut.textContent=[...revText.value].reverse().join('')">${t.convert}</button><div class="result" id="revOut"></div>`,
-`<div id="colorBox"></div><button onclick="randomColor()">${t.create}</button><div class="result" id="colorOut"></div>`,
-`<input id="money" type="number" placeholder="100"><select id="cur"><option value="3.75">USD → SAR</option><option value="0.2667">SAR → USD</option><option value="4.05">EUR → SAR</option><option value="0.2469">SAR → EUR</option></select><button onclick="curOut.textContent=(money.value*cur.value).toFixed(2)">${t.convert}</button><div class="result" id="curOut"></div>`]}
-function render(){let t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
-subtitle.textContent=t.sub;search.placeholder=t.search;langBtn.textContent=t.btn;s1.textContent=t.s[0];s2.textContent=t.s[1];s3.textContent=t.s[2];
-menu.innerHTML=[...ids].sort((a,b)=>favs.includes(b)-favs.includes(a)).map(id=>{let i=ids.indexOf(id);return`<button class="toolBtn" data-name="${t.tools[i]}" onclick="openTool('${id}')">${favs.includes(id)?"⭐ ":""}${t.tools[i]}</button>`}).join("");
-let b=bodies(t);tools.innerHTML=t.tools.map((n,i)=>`<div class="card" id="card-${ids[i]}"><div class="row"><h2 style="flex:1">${n}</h2><button class="gray" style="width:60px" onclick="toggleFav('${ids[i]}')">${favs.includes(ids[i])?"⭐":"☆"}</button></div>${b[i]}</div>`).join("");
-countWords();randomColor();openTool(current,0)}
-function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.favs=JSON.stringify(favs);render()}
-function toggleLang(){lang=lang=="ar"?"en":"ar";localStorage.lang=lang;render()}
-async function shareSite(){navigator.share?await navigator.share({title:"Adawaty",url:location.href}):(await navigator.clipboard.writeText(location.href),alert(T[lang].copied))}
-function openTool(id,s=1){current=id;document.querySelectorAll(".card").forEach(c=>c.classList.remove("active"));let e=$("card-"+id);e.classList.add("active");if(s)e.scrollIntoView({behavior:"smooth"})}
-function searchTools(){document.querySelectorAll(".toolBtn").forEach(b=>b.style.display=b.dataset.name.toLowerCase().includes(search.value.toLowerCase())?"":"none")}
-function key(k){let e=$("calc");if(k=="C"){e.value="";calcOut.textContent=""}else if(k=="⌫")e.value=e.value.slice(0,-1);else if(k=="="){try{calcOut.textContent=Function("return "+e.value)()}catch{calcOut.textContent=T[lang].error}}else e.value+=k}
-function doPercent(){let a=num("percentNum"),b=num("percentVal");percentOut.textContent=isNaN(a)||isNaN(b)?T[lang].fill:a*b/100}
-function doDiscount(){let p=num("price"),d=num("discount");discountOut.innerHTML=isNaN(p)||isNaN(d)?T[lang].fill:T[lang].after+": "+(p-p*d/100).toFixed(2)+"<br>"+T[lang].saved+": "+(p*d/100).toFixed(2)}
-function convertUnit(){let v=num("unitVal");if(isNaN(v))return;unitOut.textContent={m:v/1000+" km",km:v*1000+" m",kg:v*1000+" g",g:v/1000+" kg",c:(v*9/5+32).toFixed(2)+" °F",f:((v-32)*5/9).toFixed(2)+" °C",cm:(v/2.54).toFixed(2)+" inch",inch:(v*2.54).toFixed(2)+" cm"}[unitType.value]}
-function countWords(){let e=$("wordsText");if(e)wordsOut.textContent=T[lang].words+": "+(e.value.trim()?e.value.trim().split(/\s+/).length:0)+" | "+T[lang].letters+": "+e.value.length}
-function makeQR(){if(qrText.value.trim()){qr.innerHTML="";new QRCode(qr,{text:qrText.value,width:220,height:220});confetti({particleCount:70,spread:70})}}
-function downloadQR(){let i=document.querySelector("#qr img");if(i){let a=document.createElement("a");a.href=i.src;a.download="adawaty-qr.png";a.click()}}
-function pickName(){let a=names.value.split("\n").map(x=>x.trim()).filter(Boolean);if(!a.length)return;let n=0,iv=setInterval(()=>{nameOut.textContent=a[Math.random()*a.length|0];if(++n>18){clearInterval(iv);nameOut.textContent="🎉 "+nameOut.textContent;confetti({particleCount:160,spread:100})}},80)}
-function makePass(){let l=Math.min(40,Math.max(6,num("passLen")||12)),c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%",p="",a=new Uint32Array(l);crypto.getRandomValues(a);a.forEach(n=>p+=c[n%c.length]);passOut.textContent=p}
-async function copyPass(){if(passOut.textContent){await navigator.clipboard.writeText(passOut.textContent);alert(T[lang].copied)}}
-function showStop(){let s=elapsed/1000;stopOut.textContent=String(s/60|0).padStart(2,"0")+":"+String(s%60|0).padStart(2,"0")+"."+(s%1*10|0)}
-function startStop(){if(!stopTimer){startAt=Date.now()-elapsed;stopTimer=setInterval(()=>{elapsed=Date.now()-startAt;showStop()},100)}}
-function pauseStop(){clearInterval(stopTimer);stopTimer=null}function resetStop(){pauseStop();elapsed=0;showStop()}
-function startTimer(){clearInterval(timer);let s=num("seconds")|0;if(s<=0)return;timerOut.textContent=s;timer=setInterval(()=>{timerOut.textContent=--s;if(s<=0){clearInterval(timer);timerOut.textContent=T[lang].done;navigator.vibrate?.([300,100,300])}},1000)}
-function doAge(){let d=new Date(birth.value);if(!isNaN(d))ageOut.textContent=Math.floor((Date.now()-d)/31557600000)+" "+T[lang].years}
-function doBMI(){let w=num("weight"),h=num("height")/100;bmiOut.textContent=w&&h?(w/(h*h)).toFixed(1):T[lang].fill}
-function doZakat(){let m=num("zakatMoney");zakatOut.textContent=isNaN(m)?T[lang].fill:T[lang].zakat+": "+(m*.025).toFixed(2)}
-function doSalary(){let s=num("salaryVal");salaryOut.innerHTML=isNaN(s)?T[lang].fill:T[lang].perDay+": "+(s/30).toFixed(2)+"<br>"+T[lang].perHour+": "+(s/240).toFixed(2)}
-function doHijri(){let d=new Date(hijriDate.value);if(!isNaN(d))hijriOut.textContent=new Intl.DateTimeFormat(lang=="ar"?"ar-SA-u-ca-islamic":"en-u-ca-islamic",{dateStyle:"full"}).format(d)}
-function randomColor(){let c="#"+Math.floor(Math.random()*16777215).toString(16).padStart(6,"0").toUpperCase();if($("colorBox")){colorBox.style.background=c;colorOut.textContent=c}}
-render();setTimeout(()=>confetti({particleCount:90,spread:80,origin:{y:.2}}),600);
-</script></body></html>
+`<input id="salaryVal
