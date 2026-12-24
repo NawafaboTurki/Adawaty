@@ -1,5 +1,9 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Adawaty</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="IMG-20261224-WA4534.jpg">
+<link rel="apple-touch-icon" href="IMG-20261224-WA4534.jpg">
+<meta name="theme-color" content="#070b1a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
@@ -221,26 +225,4 @@ let rState="idle",rTimer,rStart;
 function bestReact(){let b=+localStorage.reactBest;if(b&&rState=="idle")$("reactOut").textContent="🏆 أفضل وقت: "+b+" ms"}
 function reactClick(){let box=$("react");
 if(rState=="idle"){rState="wait";box.style.background="#ef4444";box.textContent="انتظر الأخضر...";$("reactOut").textContent="";
-rTimer=setTimeout(()=>{rState="ready";rStart=Date.now();box.style.background="#22c55e";box.textContent="اضغط الحين ⚡"},1200+Math.random()*2800)}
-else if(rState=="wait"){clearTimeout(rTimer);rState="idle";box.style.background="#475569";box.textContent="بدري 😅 اضغط للبدء";bestReact()}
-else{let ms=Date.now()-rStart;rState="idle";box.style.background="#475569";box.textContent="اضغط للبدء";
-let best=Math.min(ms,+localStorage.reactBest||99999);localStorage.reactBest=best;
-$("reactOut").textContent="⚡ "+ms+" ms | 🏆 أفضل وقت: "+best+" ms";
-ms<350?(party(120),addXP(10)):addXP(3)}}
-let mem=[],memOpen=[],memDone=[],moves=0,memLock=false,memWrong=false,memGen=0;
-function resetMem(){memGen++;let ic=["🍎","🚗","⚽","🎸","🐶","🌙","⭐","🍕"];
-mem=[...ic,...ic];for(let i=mem.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[mem[i],mem[j]]=[mem[j],mem[i]]}
-memOpen=memDone=[];moves=0;memLock=memWrong=false;drawMem()}
-function drawMem(){$("memBoard").innerHTML=mem.map((v,i)=>{
-let o=memOpen.includes(i)||memDone.includes(i);
-let cls=memDone.includes(i)?"matched":memWrong&&memOpen.includes(i)?"wrong":o?"open":"";
-return `<button class="${cls}" onclick="flip(${i})">${o?v:"❓"}</button>`}).join("");
-$("memOut").textContent=(memDone.length==16?"خلصتها 🎉 ":"")+"الأزواج: "+memDone.length/2+"/8 | الحركات: "+moves}
-function flip(i){if(memLock||memOpen.includes(i)||memDone.includes(i))return;memOpen.push(i);drawMem();
-if(memOpen.length==2){moves++;let[a,b]=memOpen;
-if(mem[a]==mem[b]){memDone.push(a,b);memOpen=[];beep();drawMem();
-if(memDone.length==16){party(200);addXP(30)}}
-else{memLock=memWrong=true;drawMem();navigator.vibrate&&navigator.vibrate(120);let g=memGen;
-setTimeout(()=>{if(g!=memGen)return;memOpen=[];memLock=memWrong=false;drawMem()},1600)}}}
-resetMem();render();
-</script></body></html>
+rTimer=setTimeout(()=>{rState="ready";rStart=Date.now();box.style.background
