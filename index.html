@@ -19,7 +19,7 @@ button{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;font-weight:
 .toolBtn:nth-child(6n+5){background:linear-gradient(135deg,#fbbf24,#f97316)}.toolBtn:nth-child(6n+6){background:linear-gradient(135deg,#2dd4bf,#0f766e)}
 .card{background:#ffffff18;border-radius:22px;padding:20px;margin:14px 0;display:none}.card.active{display:block}
 body.light .card{background:#fff}.result{font-size:26px;font-weight:900;text-align:center;margin:14px 0;word-break:break-all;min-height:36px}
-#qr{background:#fff;padding:12px;width:fit-content;margin:auto;border-radius:12px}
+#qrBox{background:#fff;padding:12px;width:fit-content;margin:auto;border-radius:12px}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{background:#1e293b;padding:17px 0;font-size:20px}
 .keys .op{background:#22c55e}.keys .eq{background:#f59e0b}#colorBox{height:110px;border-radius:16px}
 footer{text-align:center;color:#a5b4fc;padding:28px}
@@ -35,34 +35,84 @@ footer{text-align:center;color:#a5b4fc;padding:28px}
 <div class="stats"><div class="stat"><b>18</b><span id="s1"></span></div>
 <div class="stat"><b>100%</b><span id="s2"></span></div>
 <div class="stat"><b>24/7</b><span id="s3"></span></div></div></div>
-<div class="top"><input id="search" oninput="searchTools()">
+<div class="top"><input id="searchBox" oninput="searchTools()">
 <button class="gray" style="width:82px" onclick="toggleLang()" id="langBtn"></button>
 <button class="gray" style="width:58px" onclick="document.body.classList.toggle('light')">🌙</button>
 <button class="gray" style="width:58px" onclick="shareSite()">📤</button></div>
-<div class="grid" id="menu"></div><div id="tools"></div>
+<div class="grid" id="menuBox"></div><div id="toolsBox"></div>
 <footer>Adawaty © 2026 🌍</footer>
 <script>
-let lang=localStorage.lang||"ar",favs=JSON.parse(localStorage.favs||"[]"),current="calc",timer,stopTimer=null,startAt=0,elapsed=0;
+const $=id=>document.getElementById(id);
+let lang=localStorage.getItem("lang")=="en"?"en":"ar",favs=[],current="calc",timerInt=null,stopInt=null,elapsed=0,startAt=0;
+try{let f=JSON.parse(localStorage.getItem("favs")||"[]");if(Array.isArray(f))favs=f}catch(e){favs=[]}
+const ids=["calc","percent","discount","unit","words","qr","name","pass","stop","timer","age","bmi","zakat","salary","hijri","reverse","color","currency"];
 const T={ar:{sub:"منصة الأدوات الذكية الأولى ✨",search:"🔍 ابحث عن أداة...",btn:"EN",s:["أداة","مجاني","متاح"],
 tools:["🧮 الحاسبة","٪ النسبة","🏷️ الخصومات","🔄 الوحدات","📝 عد الكلمات","🔳 QR","🎲 اسم عشوائي","🔐 كلمة مرور","⏱️ ساعة إيقاف","⏳ العد التنازلي","🎂 حساب العمر","⚖️ BMI","🕌 حساب الزكاة","💼 حساب الراتب","📅 هجري / ميلادي","🔁 عكس النص","🎨 لون عشوائي","💱 العملات"],
 calc:"احسب",convert:"حوّل",create:"إنشاء",pick:"اختر 🎲",copy:"نسخ",start:"ابدأ",stop:"إيقاف",reset:"تصفير",download:"تحميل QR",fill:"عبّ الخانتين",error:"خطأ",after:"بعد الخصم",saved:"وفّرت",words:"الكلمات",letters:"الحروف",done:"انتهى الوقت ⏰",copied:"تم النسخ ✅",years:"سنة",zakat:"الزكاة",perDay:"باليوم",perHour:"بالساعة"},
 en:{sub:"The #1 smart tools platform ✨",search:"🔍 Search tools...",btn:"عربي",s:["Tools","Free","Online"],
 tools:["🧮 Calculator","% Percentage","🏷️ Discounts","🔄 Units","📝 Word Counter","🔳 QR","🎲 Random Name","🔐 Password","⏱️ Stopwatch","⏳ Countdown","🎂 Age","⚖️ BMI","🕌 Zakat","💼 Salary","📅 Hijri Date","🔁 Reverse Text","🎨 Random Color","💱 Currency"],
 calc:"Calculate",convert:"Convert",create:"Generate",pick:"Pick 🎲",copy:"Copy",start:"Start",stop:"Stop",reset:"Reset",download:"Download QR",fill:"Fill both fields",error:"Error",after:"After discount",saved:"You saved",words:"Words",letters:"Characters",done:"Time is up ⏰",copied:"Copied ✅",years:"years",zakat:"Zakat",perDay:"Per day",perHour:"Per hour"}};
-const ids=["calc","percent","discount","unit","words","qr","name","pass","stop","timer","age","bmi","zakat","salary","hijri","reverse","color","currency"];
-const $=id=>document.getElementById(id),num=id=>parseFloat($(id).value);
-function bodies(t){let k=["C","(",")","/","7","8","9","*","4","5","6","-","1","2","3","+","0",".","⌫","="].map(x=>`<button class="${x=="="?"eq":"+-*/".includes(x)?"op":""}" onclick="key('${x}')">${x}</button>`).join("");
-return[`<input id="calc" readonly placeholder="0"><div class="result" id="calcOut"></div><div class="keys">${k}</div>`,
+const num=id=>parseFloat($(id).value);
+function bodies(t){
+let keys=["C","(",")","/","7","8","9","*","4","5","6","-","1","2","3","+","0",".","⌫","="].map(x=>`<button class="${x=="="?"eq":"+-*/".includes(x)?"op":""}" onclick="pressKey('${x}')">${x}</button>`).join("");
+return[
+`<input id="calcInput" readonly placeholder="0"><div class="result" id="calcOut"></div><div class="keys">${keys}</div>`,
 `<input id="percentNum" type="number" placeholder="200"><input id="percentVal" type="number" placeholder="15%"><button onclick="doPercent()">${t.calc}</button><div class="result" id="percentOut"></div>`,
-`<input id="price" type="number" placeholder="100"><input id="discount" type="number" placeholder="20%"><button onclick="doDiscount()">${t.calc}</button><div class="result" id="discountOut"></div>`,
+`<input id="priceVal" type="number" placeholder="100"><input id="discountVal" type="number" placeholder="20%"><button onclick="doDiscount()">${t.calc}</button><div class="result" id="discountOut"></div>`,
 `<input id="unitVal" type="number"><select id="unitType"><option value="m">m → km</option><option value="km">km → m</option><option value="kg">kg → g</option><option value="g">g → kg</option><option value="c">°C → °F</option><option value="f">°F → °C</option><option value="cm">cm → inch</option><option value="inch">inch → cm</option></select><button onclick="convertUnit()">${t.convert}</button><div class="result" id="unitOut"></div>`,
 `<textarea id="wordsText" rows="4" oninput="countWords()"></textarea><div class="result" id="wordsOut"></div>`,
-`<input id="qrText" placeholder="https://..."><button onclick="makeQR()">${t.create} QR</button><div id="qr"></div><button class="gray" onclick="downloadQR()">${t.download}</button>`,
-`<textarea id="names" rows="4"></textarea><button onclick="pickName()">${t.pick}</button><div class="result" id="nameOut"></div>`,
+`<input id="qrText" placeholder="https://..."><button onclick="makeQR()">${t.create} QR</button><div id="qrBox"></div><button class="gray" onclick="downloadQR()">${t.download}</button>`,
+`<textarea id="namesText" rows="4"></textarea><button onclick="pickName()">${t.pick}</button><div class="result" id="nameOut"></div>`,
 `<input id="passLen" type="number" value="12"><button onclick="makePass()">${t.create}</button><button class="gray" onclick="copyPass()">${t.copy}</button><div class="result" id="passOut"></div>`,
 `<div class="result" id="stopOut">00:00.0</div><div class="row"><button onclick="startStop()">${t.start}</button><button class="gray" onclick="pauseStop()">${t.stop}</button><button class="gray" onclick="resetStop()">${t.reset}</button></div>`,
-`<input id="seconds" type="number"><div class="result" id="timerOut">0</div><div class="row"><button onclick="startTimer()">${t.start}</button><button class="gray" onclick="clearInterval(timer)">${t.stop}</button></div>`,
-`<input id="birth" type="date"><button onclick="doAge()">${t.calc}</button><div class="result" id="ageOut"></div>`,
-`<input id="weight" type="number" placeholder="kg"><input id="height" type="number" placeholder="cm"><button onclick="doBMI()">${t.calc}</button><div class="result" id="bmiOut"></div>`,
+`<input id="secondsVal" type="number"><div class="result" id="timerOut">0</div><div class="row"><button onclick="startTimer()">${t.start}</button><button class="gray" onclick="clearInterval(timerInt)">${t.stop}</button></div>`,
+`<input id="birthDate" type="date"><button onclick="doAge()">${t.calc}</button><div class="result" id="ageOut"></div>`,
+`<input id="weightVal" type="number" placeholder="kg"><input id="heightVal" type="number" placeholder="cm"><button onclick="doBMI()">${t.calc}</button><div class="result" id="bmiOut"></div>`,
 `<input id="zakatMoney" type="number" placeholder="10000"><button onclick="doZakat()">${t.calc}</button><div class="result" id="zakatOut"></div>`,
-`<input id="salaryVal
+`<input id="salaryVal" type="number" placeholder="6000"><button onclick="doSalary()">${t.calc}</button><div class="result" id="salaryOut"></div>`,
+`<input id="hijriDate" type="date"><button onclick="doHijri()">${t.convert}</button><div class="result" id="hijriOut"></div>`,
+`<textarea id="revText" rows="3"></textarea><button onclick="doReverse()">${t.convert}</button><div class="result" id="revOut"></div>`,
+`<div id="colorBox"></div><button onclick="randomColor()">${t.create}</button><div class="result" id="colorOut"></div>`,
+`<input id="moneyVal" type="number" placeholder="100"><select id="curType"><option value="3.75">USD → SAR</option><option value="0.2667">SAR → USD</option><option value="4.05">EUR → SAR</option><option value="0.2469">SAR → EUR</option></select><button onclick="doCurrency()">${t.convert}</button><div class="result" id="curOut"></div>`]}
+function render(){
+let t=T[lang];
+document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+$("subtitle").textContent=t.sub;$("searchBox").placeholder=t.search;$("langBtn").textContent=t.btn;
+$("s1").textContent=t.s[0];$("s2").textContent=t.s[1];$("s3").textContent=t.s[2];
+let order=[...ids].sort((a,b)=>(favs.includes(b)?1:0)-(favs.includes(a)?1:0));
+$("menuBox").innerHTML=order.map(id=>{let i=ids.indexOf(id);return `<button class="toolBtn" data-name="${t.tools[i]}" onclick="openTool('${id}')">${favs.includes(id)?"⭐ ":""}${t.tools[i]}</button>`}).join("");
+let b=bodies(t);
+$("toolsBox").innerHTML=t.tools.map((n,i)=>`<div class="card" id="card-${ids[i]}"><div class="row"><h2 style="flex:1">${n}</h2><button class="gray" style="width:60px" onclick="toggleFav('${ids[i]}')">${favs.includes(ids[i])?"⭐":"☆"}</button></div>${b[i]}</div>`).join("");
+countWords();randomColor();openTool(current,false);
+}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem("favs",JSON.stringify(favs));render()}
+function toggleLang(){lang=lang=="ar"?"en":"ar";localStorage.setItem("lang",lang);render()}
+async function shareSite(){try{if(navigator.share)await navigator.share({title:"Adawaty",url:location.href});else{await navigator.clipboard.writeText(location.href);alert(T[lang].copied)}}catch(e){}}
+function openTool(id,scroll=true){current=id;document.querySelectorAll(".card").forEach(c=>c.classList.remove("active"));let e=$("card-"+id);if(e){e.classList.add("active");if(scroll)e.scrollIntoView({behavior:"smooth"})}}
+function searchTools(){let q=$("searchBox").value.toLowerCase();document.querySelectorAll(".toolBtn").forEach(b=>b.style.display=b.dataset.name.toLowerCase().includes(q)?"":"none")}
+function pressKey(k){let e=$("calcInput");if(k=="C"){e.value="";$("calcOut").textContent=""}else if(k=="⌫")e.value=e.value.slice(0,-1);else if(k=="="){try{$("calcOut").textContent=Function("return "+e.value)()}catch(err){$("calcOut").textContent=T[lang].error}}else e.value+=k}
+function doPercent(){let a=num("percentNum"),b=num("percentVal");$("percentOut").textContent=isNaN(a)||isNaN(b)?T[lang].fill:a*b/100}
+function doDiscount(){let p=num("priceVal"),d=num("discountVal");$("discountOut").innerHTML=isNaN(p)||isNaN(d)?T[lang].fill:T[lang].after+": "+(p-p*d/100).toFixed(2)+"<br>"+T[lang].saved+": "+(p*d/100).toFixed(2)}
+function convertUnit(){let v=num("unitVal");if(isNaN(v))return;let r={m:v/1000+" km",km:v*1000+" m",kg:v*1000+" g",g:v/1000+" kg",c:(v*9/5+32).toFixed(2)+" °F",f:((v-32)*5/9).toFixed(2)+" °C",cm:(v/2.54).toFixed(2)+" inch",inch:(v*2.54).toFixed(2)+" cm"};$("unitOut").textContent=r[$("unitType").value]}
+function countWords(){let e=$("wordsText");if(e)$("wordsOut").textContent=T[lang].words+": "+(e.value.trim()?e.value.trim().split(/\s+/).length:0)+" | "+T[lang].letters+": "+e.value.length}
+function makeQR(){let v=$("qrText").value.trim();if(v){$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:v,width:220,height:220});confetti({particleCount:70,spread:70})}}
+function downloadQR(){let i=document.querySelector("#qrBox img");if(i){let a=document.createElement("a");a.href=i.src;a.download="adawaty-qr.png";a.click()}}
+function pickName(){let a=$("namesText").value.split("\n").map(x=>x.trim()).filter(Boolean);if(!a.length)return;let n=0;let iv=setInterval(()=>{$("nameOut").textContent=a[Math.floor(Math.random()*a.length)];if(++n>18){clearInterval(iv);$("nameOut").textContent="🎉 "+$("nameOut").textContent;confetti({particleCount:160,spread:100})}},80)}
+function makePass(){let l=Math.min(40,Math.max(6,num("passLen")||12));let c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";let p="";let a=new Uint32Array(l);crypto.getRandomValues(a);a.forEach(n=>p+=c[n%c.length]);$("passOut").textContent=p}
+async function copyPass(){let v=$("passOut").textContent;if(v){await navigator.clipboard.writeText(v);alert(T[lang].copied)}}
+function showStop(){let s=elapsed/1000;$("stopOut").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0")+"."+Math.floor(s%1*10)}
+function startStop(){if(!stopInt){startAt=Date.now()-elapsed;stopInt=setInterval(()=>{elapsed=Date.now()-startAt;showStop()},100)}}
+function pauseStop(){clearInterval(stopInt);stopInt=null}
+function resetStop(){pauseStop();elapsed=0;showStop()}
+function startTimer(){clearInterval(timerInt);let s=Math.floor(num("secondsVal"));if(!(s>0))return;$("timerOut").textContent=s;timerInt=setInterval(()=>{s--;$("timerOut").textContent=s;if(s<=0){clearInterval(timerInt);$("timerOut").textContent=T[lang].done;if(navigator.vibrate)navigator.vibrate([300,100,300])}},1000)}
+function doAge(){let d=new Date($("birthDate").value);if(!isNaN(d))$("ageOut").textContent=Math.floor((Date.now()-d)/31557600000)+" "+T[lang].years}
+function doBMI(){let w=num("weightVal"),h=num("heightVal")/100;$("bmiOut").textContent=w&&h?(w/(h*h)).toFixed(1):T[lang].fill}
+function doZakat(){let m=num("zakatMoney");$("zakatOut").textContent=isNaN(m)?T[lang].fill:T[lang].zakat+": "+(m*0.025).toFixed(2)}
+function doSalary(){let s=num("salaryVal");$("salaryOut").innerHTML=isNaN(s)?T[lang].fill:T[lang].perDay+": "+(s/30).toFixed(2)+"<br>"+T[lang].perHour+": "+(s/240).toFixed(2)}
+function doHijri(){let d=new Date($("hijriDate").value);if(!isNaN(d))$("hijriOut").textContent=new Intl.DateTimeFormat(lang=="ar"?"ar-SA-u-ca-islamic":"en-u-ca-islamic",{dateStyle:"full"}).format(d)}
+function doReverse(){$("revOut").textContent=[...$("revText").value].reverse().join("")}
+function randomColor(){let c="#"+Math.floor(Math.random()*16777215).toString(16).padStart(6,"0").toUpperCase();if($("colorBox")){$("colorBox").style.background=c;$("colorOut").textContent=c}}
+function doCurrency(){$("curOut").textContent=(num("moneyVal")*parseFloat($("curType").value)).toFixed(2)}
+render();
+setTimeout(()=>confetti({particleCount:90,spread:80,origin:{y:0.2}}),2400);
+</script></body></html>
