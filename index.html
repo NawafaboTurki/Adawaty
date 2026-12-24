@@ -17,14 +17,13 @@ body.light .bar{background:#e2e8f0}
 #fill{height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8,#f472b6);transition:.5s}
 input,textarea,select,button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;font-size:17px;font-family:inherit}
 body.light input,body.light textarea,body.light select{background:#fff;color:#0f172a;border:1px solid #e2e8f0}
-button{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;font-weight:bold;cursor:pointer}
+button{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;font-weight:bold;cursor:pointer;transition:.15s}
 button:active{transform:scale(.96)}.gray{background:#475569}
 .surprise{background:linear-gradient(90deg,#a78bfa,#ec4899);font-size:19px;padding:16px}
 .tabs{position:sticky;top:8px;z-index:5;background:#0b1026cc;padding:6px;border-radius:18px}
 body.light .tabs{background:#ffffffcc;box-shadow:0 8px 24px #0001}
 .tabs button{background:#ffffff18}body.light .tabs button{background:#00000010;color:#0f172a}
 .tabs .on{background:linear-gradient(90deg,#22c55e,#38bdf8);color:#fff}
-body.light .tabs .on{background:linear-gradient(90deg,#22c55e,#38bdf8);color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
 .tool{padding:26px 8px;box-shadow:0 10px 25px #0005}
 .tool:nth-child(6n+1){background:linear-gradient(135deg,#22c55e,#15803d)}
@@ -33,7 +32,8 @@ body.light .tabs .on{background:linear-gradient(90deg,#22c55e,#38bdf8);color:#ff
 .tool:nth-child(6n+4){background:linear-gradient(135deg,#f472b6,#db2777)}
 .tool:nth-child(6n+5){background:linear-gradient(135deg,#fbbf24,#f97316)}
 .tool:nth-child(6n+6){background:linear-gradient(135deg,#2dd4bf,#0f766e)}
-.card{background:#ffffff18;border-radius:22px;padding:20px;margin:14px 0;display:none}
+.card{background:#ffffff18;border-radius:22px;padding:20px;margin:14px 0;display:none;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}}
 body.light .card{background:#fff;box-shadow:0 8px 24px #0001}
 .card.on,.game{display:block}
 .res{font-size:25px;font-weight:900;text-align:center;margin:14px 0;min-height:34px;word-break:break-all}
@@ -44,8 +44,11 @@ body.light .keys button,body.light .xo button{background:#e2e8f0;color:#0f172a}
 .xo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:auto}
 .xo button{height:100px;font-size:46px;background:#1e293b}
 .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.mem button{height:78px;font-size:34px;background:linear-gradient(135deg,#7c3aed,#db2777)}
-.mem .open{background:#fff}
+.mem button{height:78px;font-size:34px;background:linear-gradient(135deg,#7c3aed,#db2777);transition:.25s}
+.mem .open{background:#fff;transform:scale(1.05)}
+.mem .matched{background:#bbf7d0!important;box-shadow:0 0 0 3px #22c55e}
+.mem .wrong{background:#fecaca!important;box-shadow:0 0 0 3px #ef4444;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #react{height:220px;border-radius:20px;background:#475569;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;cursor:pointer}
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,90px);background:#22c55e;color:#fff;padding:13px 24px;border-radius:99px;font-weight:900;z-index:50;transition:.35s}
 #toast.show{transform:translate(-50%,0)}
@@ -89,8 +92,7 @@ if(localStorage.theme=="light"||(!localStorage.theme&&new Date().getHours()>=6&&
 document.body.classList.add("light");$("themeBtn").textContent="🌙"}
 let xp=+localStorage.xp||0,favs=[],used=new Set(),cur="calc",tInt,sInt,elapsed=0,startAt=0;
 try{let f=JSON.parse(localStorage.favs||"[]");if(Array.isArray(f))favs=f}catch(e){}
-let today=new Date().toDateString(),yest=new Date(Date.now()-864e5).toDateString();
-let streak=+localStorage.streak||0;
+let today=new Date().toDateString(),yest=new Date(Date.now()-864e5).toDateString(),streak=+localStorage.streak||0;
 if(localStorage.lastDay!=today){streak=localStorage.lastDay==yest?streak+1:1;localStorage.streak=streak;localStorage.lastDay=today}
 const ids=["calc","percent","discount","unit","words","qr","name","pass","stop","timer","age","bmi","zakat","salary","hijri","reverse","color","currency"];
 const names=["🧮 الحاسبة","٪ النسبة","🏷️ الخصومات","🔄 الوحدات","📝 عد الكلمات","🔳 QR","🎲 اسم عشوائي","🔐 كلمة مرور","⏱️ ساعة إيقاف","⏳ العد التنازلي","🎂 حساب العمر","⚖️ BMI","🕌 حساب الزكاة","💼 حساب الراتب","📅 هجري / ميلادي","🔁 عكس النص","🎨 لون عشوائي","💱 العملات"];
@@ -99,6 +101,7 @@ const titles=["🌱 مبتدئ","🔥 نشيط","⭐ نجم الأدوات","�
 function beep(){try{let c=new(window.AudioContext||webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
 o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.12;o.start();
 o.frequency.exponentialRampToValueAtTime(1320,c.currentTime+.18);o.stop(c.currentTime+.2)}catch(e){}}
+function party(n){if(window.confetti)confetti({particleCount:n,spread:100})}
 function showXP(){let lv=Math.floor(xp/100)+1;
 $("xpText").innerHTML="⭐ المستوى "+lv+" · "+xp+" نقطة<br>"+titles[Math.min(lv-1,4)]+" · 🔥 "+streak+" يوم";
 $("fill").style.width=xp%100+"%";
@@ -106,9 +109,9 @@ $("chal").textContent="🎯 تحدي اليوم: "+chal[Math.floor(Date.now()/86
 function addXP(n){let o=Math.floor(xp/100);xp+=n;localStorage.xp=xp;showXP();beep();
 $("toast").textContent="+"+n+" ⭐";$("toast").classList.add("show");
 setTimeout(()=>$("toast").classList.remove("show"),1400);
-if(Math.floor(xp/100)>o)confetti({particleCount:220,spread:120})}
+if(Math.floor(xp/100)>o)party(220)}
 function tab(n){["tools","games","favs"].forEach(x=>{$("sec-"+x).style.display=x==n?"":"none";$("tab-"+x).classList.toggle("on",x==n)});scrollTo({top:0,behavior:"smooth"})}
-function surprise(){Math.random()<.35?(tab("games"),confetti({particleCount:80,spread:80})):(tab("tools"),openTool(ids[Math.random()*18|0]))}
+function surprise(){Math.random()<.35?(tab("games"),party(80)):(tab("tools"),openTool(ids[Math.random()*18|0]))}
 async function share(){try{navigator.share?await navigator.share({title:"Adawaty",url:location.href}):(await navigator.clipboard.writeText(location.href),alert("تم النسخ ✅"))}catch(e){}}
 function val(id){return document.querySelector("#card-"+cur+" #"+id)}
 function body(i){
@@ -158,10 +161,10 @@ function unit(){let v=+val("a1").value,t=val("a2").value;
 val("o1").textContent={m:v/1000+" km",km:v*1000+" m",kg:v*1000+" g",c:(v*9/5+32).toFixed(2)+" °F",cm:(v/2.54).toFixed(2)+" inch"}[t]}
 function words(){let e=document.querySelector("#card-words #a1"),o=document.querySelector("#card-words #o1");
 if(e)o.textContent="الكلمات: "+(e.value.trim()?e.value.trim().split(/\s+/).length:0)+" | الحروف: "+e.value.length}
-function makeQR(){let v=val("a1").value.trim();if(v){$("qr").innerHTML="";new QRCode($("qr"),{text:v,width:220,height:220});confetti({particleCount:70,spread:70});addXP(5)}}
+function makeQR(){let v=val("a1").value.trim();if(v&&window.QRCode){$("qr").innerHTML="";new QRCode($("qr"),{text:v,width:220,height:220});party(70);addXP(5)}}
 function pick(){let a=val("a1").value.split("\n").map(x=>x.trim()).filter(Boolean);if(!a.length)return;let n=0;
 let iv=setInterval(()=>{val("o1").textContent=a[Math.random()*a.length|0];
-if(++n>18){clearInterval(iv);val("o1").textContent="🎉 "+val("o1").textContent;confetti({particleCount:160,spread:100});addXP(5)}},80)}
+if(++n>18){clearInterval(iv);val("o1").textContent="🎉 "+val("o1").textContent;party(160);addXP(5)}},80)}
 function pass(){let l=Math.min(40,Math.max(6,+val("a1").value||12)),c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%",p="";
 let a=new Uint32Array(l);crypto.getRandomValues(a);a.forEach(n=>p+=c[n%c.length]);val("o1").textContent=p}
 async function copyPass(){await navigator.clipboard.writeText(val("o1").textContent);alert("تم النسخ ✅")}
@@ -192,7 +195,7 @@ if(lv=="hard"){let best=-99,m=e[0];for(let i of e){xo[i]="O";let s=minimax(xo,fa
 for(let p of["O","X"])for(let i of e){xo[i]=p;let w=winner(xo);xo[i]="";if(w==p)return i}
 if(e.includes(4))return 4;return e[Math.random()*e.length|0]}
 function playXO(i){if(xoLock||xo[i]||winner(xo))return;xo[i]="X";drawXO();
-if(winner(xo)=="X"){confetti({particleCount:180,spread:110});return}
+if(winner(xo)=="X"){party(180);return}
 if(!winner(xo)){xoLock=true;drawXO();setTimeout(()=>{xo[aiMove()]="O";xoLock=false;drawXO()},450)}}
 function resetXO(){xo=Array(9).fill("");xoLock=xoDone=false;drawXO()}
 let rState="idle",rTimer,rStart;
@@ -204,18 +207,21 @@ else if(rState=="wait"){clearTimeout(rTimer);rState="idle";box.style.background=
 else{let ms=Date.now()-rStart;rState="idle";box.style.background="#475569";box.textContent="اضغط للبدء";
 let best=Math.min(ms,+localStorage.reactBest||99999);localStorage.reactBest=best;
 $("reactOut").textContent="⚡ "+ms+" ms | 🏆 أفضل وقت: "+best+" ms";
-ms<350?(confetti({particleCount:120,spread:90}),addXP(10)):addXP(3)}}
-let mem=[],memOpen=[],memDone=[],moves=0,memLock=false;
+ms<350?(party(120),addXP(10)):addXP(3)}}
+let mem=[],memOpen=[],memDone=[],moves=0,memLock=false,memWrong=false;
 function resetMem(){let ic=["🍎","🚗","⚽","🎸","🐶","🌙","⭐","🍕"];
-mem=[...ic,...ic].sort(()=>Math.random()-.5);memOpen=memDone=[];moves=0;memLock=false;drawMem()}
-function drawMem(){$("memBoard").innerHTML=mem.map((v,i)=>{let o=memOpen.includes(i)||memDone.includes(i);
-return `<button class="${o?"open":""}" onclick="flip(${i})">${o?v:"❓"}</button>`}).join("");
+mem=[...ic,...ic].sort(()=>Math.random()-.5);memOpen=memDone=[];moves=0;memLock=memWrong=false;drawMem()}
+function drawMem(){$("memBoard").innerHTML=mem.map((v,i)=>{
+let o=memOpen.includes(i)||memDone.includes(i);
+let cls=memDone.includes(i)?"matched":memWrong&&memOpen.includes(i)?"wrong":o?"open":"";
+return `<button class="${cls}" onclick="flip(${i})">${o?v:"❓"}</button>`}).join("");
 $("memOut").textContent=(memDone.length==16?"خلصتها 🎉 ":"")+"الأزواج: "+memDone.length/2+"/8 | الحركات: "+moves}
 function flip(i){if(memLock||memOpen.includes(i)||memDone.includes(i))return;memOpen.push(i);drawMem();
 if(memOpen.length==2){moves++;let[a,b]=memOpen;
-if(mem[a]==mem[b]){memDone.push(a,b);memOpen=[];drawMem();
-if(memDone.length==16){confetti({particleCount:200,spread:120});addXP(30)}}
-else{memLock=true;setTimeout(()=>{memOpen=[];memLock=false;drawMem()},750)}}}
+if(mem[a]==mem[b]){memDone.push(a,b);memOpen=[];beep();drawMem();
+if(memDone.length==16){party(200);addXP(30)}}
+else{memLock=memWrong=true;drawMem();navigator.vibrate&&navigator.vibrate(120);
+setTimeout(()=>{memOpen=[];memLock=memWrong=false;drawMem()},1600)}}}
 resetMem();render();
-setTimeout(()=>confetti({particleCount:90,spread:80,origin:{y:.2}}),2200);
-</script></body></html> 
+setTimeout(()=>party(90),2200);
+</script></body></html>
