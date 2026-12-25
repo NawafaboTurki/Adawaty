@@ -523,5 +523,21 @@ nw2SnakeDraw();nw2JumpDraw();
     });
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 })();
+</script><script>
+(function(){
+  document.querySelectorAll('*').forEach(e=>{
+    if(e.children.length===0&&e.textContent.includes('اضغط اقفز أو اضغط على الشاشة'))e.style.display='none';
+  });
+  window.nw2JumpDraw=function(){
+    const c=document.getElementById('nw2JumpCv').getContext('2d');
+    c.fillStyle='#0b1220';c.fillRect(0,0,340,190);
+    c.fillStyle='#334155';c.fillRect(0,168,340,22);
+    c.font='36px serif';
+    c.save();c.translate(105,0);c.scale(-1,1);
+    c.fillText('🏃',0,nw2Y+34);c.restore();
+    c.fillText('🌵',nw2Obs,168);
+  };
+  nw2JumpDraw();
+})();
 </script></body>
 </html> 
