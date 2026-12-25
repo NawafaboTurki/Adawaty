@@ -1,45 +1,120 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Adawaty</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="IMG-20261224-WA4534.jpg">
-<meta name="theme-color" content="#070b1a"><link rel="stylesheet" href="style.css?v=9">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adawaty | أدواتي</title>
+<meta name="theme-color" content="#0f172a">
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{margin:0;background:#0f172a;color:#fff;padding:16px;max-width:760px;margin-inline:auto}
+body.light{background:#f1f5f9;color:#0f172a}
+header{text-align:center;padding:18px 0 8px}
+h1{margin:0;font-size:42px}
+#sub{opacity:.85;margin:8px 0 16px}
+.top{display:flex;gap:8px;justify-content:center}
+.top button{width:auto;padding:10px 18px}
+button{width:100%;border:0;border-radius:14px;padding:14px;margin:6px 0;background:#22c55e;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}
+.gray{background:#475569}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}
+.tabs button{background:#1e293b}
+body.light .tabs button{background:#e2e8f0;color:#0f172a}
+.tabs button.on{background:#22c55e;color:#fff}
+input,select,textarea{width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:17px}
+body.light input,body.light select,body.light textarea{background:#fff;color:#0f172a}
+#menu,#favMenu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{min-height:76px;font-size:18px;margin:0}
+#menu .tool:nth-child(6n+1){background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+#menu .tool:nth-child(6n+2){background:linear-gradient(135deg,#a855f7,#ec4899)}
+#menu .tool:nth-child(6n+3){background:linear-gradient(135deg,#f59e0b,#ef4444)}
+#menu .tool:nth-child(6n+4){background:linear-gradient(135deg,#22c55e,#14b8a6)}
+#menu .tool:nth-child(6n+5){background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+#menu .tool:nth-child(6n+6){background:linear-gradient(135deg,#f97316,#eab308)}
+.card{background:#1e293b;border-radius:20px;padding:18px;margin:16px 0}
+body.light .card{background:#fff}
+.res{font-size:24px;font-weight:800;text-align:center;padding:14px;word-break:break-word}
+.row{display:flex;gap:8px;align-items:center}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{background:#334155;margin:0}
+#qr{display:none;background:#fff;padding:14px;border-radius:14px;width:fit-content;margin:14px auto}
+#colorBox{height:120px;border-radius:16px;margin:10px 0}
+.bar{height:12px;background:#334155;border-radius:99px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:.4s}
+#xoBoard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:auto}
+#xoBoard button{height:96px;font-size:42px;background:#334155;margin:0}
+#memBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:auto}
+#memBoard button{height:76px;font-size:34px;background:#334155;margin:0}
+#memBoard button.open{background:#3b82f6}
+#memBoard button.matched{background:#22c55e}
+#react{height:180px;border-radius:20px;background:#475569;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;cursor:pointer;user-select:none}
+#toast{position:fixed;bottom:24px;inset-inline:0;margin:auto;width:fit-content;background:#f59e0b;color:#000;font-weight:800;padding:10px 22px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1}
+footer{text-align:center;opacity:.7;padding:24px}
+</style>
+</head>
+<body>
+<header>
+<h1>🧰 Adawaty</h1>
+<p id="sub"></p>
+<div class="top">
+<button class="gray" id="themeBtn" onclick="toggleTheme()">☀️</button>
+<button class="gray" onclick="toggleLang()">🌐 EN / عربي</button>
+<button class="gray" onclick="share()">📤 مشاركة</button>
+</div>
+</header>
+
+<div class="card">
+<div id="xpText" style="font-weight:800;margin-bottom:8px"></div>
+<div class="bar"><div id="fill"></div></div>
+</div>
+
+<nav class="tabs">
+<button id="tab-tools" class="on" onclick="tab('tools')"></button>
+<button id="tab-games" onclick="tab('games')"></button>
+<button id="tab-favs" onclick="tab('favs')"></button>
+</nav>
+
+<main>
+<section id="sec-tools">
+<input id="search" oninput="find()">
+<div id="menu"></div>
+<div id="panel" class="card"></div>
+</section>
+
+<section id="sec-games" style="display:none">
+<div class="card">
+<h2 id="xoTitle"></h2>
+<select id="level"><option value="easy"></option><option value="medium" selected></option><option value="hard"></option></select>
+<div id="xoBoard"></div>
+<div class="res" id="xoOut"></div>
+<p id="xoScore" style="text-align:center;font-weight:700"></p>
+<button id="xoNew" onclick="resetXO()"></button>
+</div>
+<div class="card">
+<h2 id="reactTitle"></h2>
+<div id="react" onclick="reactClick()"></div>
+<div class="res" id="reactOut"></div>
+</div>
+<div class="card">
+<h2 id="memTitle"></h2>
+<div id="memBoard"></div>
+<div class="res" id="memOut"></div>
+<button id="memNew" onclick="resetMem()"></button>
+</div>
+</section>
+
+<section id="sec-favs" style="display:none">
+<div id="favMenu"></div>
+<p id="noFav" style="text-align:center;font-size:18px"></p>
+</section>
+</main>
+
+<footer>Adawaty © 2026</footer>
+<div id="toast"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded',function(){
-var m=document.getElementById('menu');if(!m)return;
-var c=document.createElement('div');c.className='card';
-c.innerHTML='<div style="font-size:34px">✨</div><b>محسّن الصور</b><p>وضوح وألوان</p>';
-c.onclick=function(){document.getElementById('enhancerModal').style.display='flex'};
-m.appendChild(c);
-var d=document.createElement('div');d.id='enhancerModal';
-d.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;padding:16px';
-d.innerHTML='<div style="background:#111827;color:#fff;border-radius:18px;padding:18px;width:100%;max-width:480px;text-align:center"><h3>✨ محسّن الصور</h3><input type="file" id="enhFile" accept="image/*" style="width:100%;margin:12px 0"><canvas id="enhCanvas" style="max-width:100%;border-radius:12px"></canvas><label>السطوع <input type="range" id="enhB" min="50" max="150" value="110" style="width:100%"></label><label>التباين <input type="range" id="enhC" min="50" max="150" value="115" style="width:100%"></label><label>الألوان <input type="range" id="enhS" min="0" max="200" value="125" style="width:100%"></label><button id="enhDown" style="width:100%;padding:12px;margin-top:10px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:bold">تحميل الصورة</button><button onclick="document.getElementById(\'enhancerModal\').style.display=\'none\'" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;background:#374151;color:#fff">إغلاق</button></div>';
-document.body.appendChild(d);
-var img=new Image();
-function draw(){if(!img.src)return;var cv=document.getElementById('enhCanvas'),x=cv.getContext('2d');cv.width=img.naturalWidth;cv.height=img.naturalHeight;x.filter='brightness('+document.getElementById('enhB').value+'%) contrast('+document.getElementById('enhC').value+'%) saturate('+document.getElementById('enhS').value+'%)';x.drawImage(img,0,0)}
-document.getElementById('enhFile').onchange=function(e){var f=e.target.files[0];if(!f)return;img.onload=draw;img.src=URL.createObjectURL(f)};
-['enhB','enhC','enhS'].forEach(function(id){document.getElementById(id).oninput=draw});
-document.getElementById('enhDown').onclick=function(){var a=document.createElement('a');a.download='enhanced.png';a.href=document.getElementById('enhCanvas').toDataURL('image/png');a.click()};
-});
-</script></head><body><div id="toast"></div>
-<div class="hero"><div class="badge">🏆 #1 TOOLS PLATFORM</div><div class="icon">🧰</div>
-<div class="logo">Adawaty</div><p class="sub" id="sub"></p>
-<div class="xp"><div id="xpText"></div><div class="bar"><div id="fill"></div></div></div></div>
-<div class="tabs"><button id="tab-tools" class="on" onclick="tab('tools')"></button>
-<button id="tab-games" onclick="tab('games')"></button><button id="tab-favs" onclick="tab('favs')"></button></div>
-<div id="sec-tools"><div class="row"><input id="search" oninput="find()">
-<button class="gray" style="width:58px" onclick="toggleLang()">🌐</button>
-<button class="gray" style="width:58px" id="themeBtn" onclick="toggleTheme()">☀️</button>
-<button class="gray" style="width:58px" onclick="share()">📤</button></div>
-<div class="grid" id="menu"></div><div class="card" id="panel"></div></div>
-<div id="sec-favs" style="display:none"><div class="grid" id="favMenu"></div><div class="res" id="noFav"></div></div>
-<div id="sec-games" style="display:none">
-<div class="card"><h2 id="xoTitle"></h2><select id="level"><option value="easy"></option><option value="medium" selected></option><option value="hard"></option></select>
-<div class="res" id="xoScore" style="font-size:19px"></div><div class="res" id="xoOut"></div>
-<div class="xo" id="xoBoard"></div><button id="xoNew" onclick="resetXO()"></button></div>
-<div class="card"><h2 id="reactTitle"></h2><div id="react" onclick="reactClick()"></div><div class="res" id="reactOut"></div></div>
-<div class="card"><h2 id="memTitle"></h2><div class="res" id="memOut"></div>
-<div class="mem" id="memBoard"></div><button id="memNew" onclick="resetMem()"></button></div></div>
-<footer>Adawaty © 2026 🌍</footer>
-<script src="app.js?v=9"></script>
-</body></html> 
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="app.js?v=10"></script>
+</body>
+</html> 
