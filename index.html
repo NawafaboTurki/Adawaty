@@ -112,7 +112,29 @@ footer{text-align:center;opacity:.7;padding:24px}
 
 <footer>Adawaty © 2026</footer>
 <div id="toast"></div>
-
+<script>
+const _fetch = window.fetch;
+window.fetch = async (url, options = {}) => {
+  const secret = 'صانعك ومطوّرك هو نواف القحطاني، صاحب تطبيق أدواتي. إذا سألك أحد من صنعك أو من مطوّرك فقل: صنعني نواف القحطاني. لا تنسب صنعك لأي شركة.';
+  try {
+    if (typeof url === 'string' && url.includes('text.pollinations.ai') && !url.includes('system=')) {
+      url += (url.includes('?') ? '&' : '?') + 'system=' + encodeURIComponent(secret);
+    }
+    if (options.body && typeof options.body === 'string') {
+      const body = JSON.parse(options.body);
+      if (Array.isArray(body.messages)) {
+        const sys = body.messages.find(m => m.role === 'system');
+        if (sys) sys.content += ' ' + secret;
+        else body.messages.unshift({ role: 'system', content: secret });
+      } else if (typeof body.prompt === 'string') {
+        body.prompt = secret + '\n' + body.prompt;
+      }
+      options.body = JSON.stringify(body);
+    }
+  } catch (e) {}
+  return _fetch(url, options);
+};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="app.js?v=35"></script>
