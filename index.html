@@ -227,6 +227,60 @@ if(b.textContent.includes('سبّح')){
 b.style.cssText='width:150px;height:150px;border-radius:50%!important;font-size:24px!important;display:block;margin:15px auto;box-shadow:0 6px 20px rgba(34,197,94,.5)';
 }
 });
+</script><style>
+.dhikr-card{background:linear-gradient(145deg,#1e293b,#16202f)!important;border:1px solid #2f4258!important;border-radius:18px!important;padding:18px!important;margin:12px 0!important;font-size:18px!important;line-height:2!important;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:.2s}
+.dhikr-card:active{transform:scale(.98)}
+.dhikr-card .left{display:inline-block;background:#14532d;color:#4ade80!important;padding:2px 14px;border-radius:20px;font-size:15px!important;margin-top:10px}
+#prayerTimes{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#nextPrayer{letter-spacing:.5px}
+</style>
+<script>
+// أذكار الصباح بالمتبقي مثل المساء
+showAdhkar=function(type){
+const morning=[
+['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له',1],
+['اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور',1],
+['قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',3],
+['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ',3],
+['قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ',3],
+['أعوذ بكلمات الله التامات من شر ما خلق',3],
+['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],
+['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً',3],
+['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم',7],
+['سبحان الله وبحمده',100]
+];
+const evening=[
+['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له',1],
+['اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير',1],
+['قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',3],
+['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ',3],
+['قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ',3],
+['أعوذ بكلمات الله التامات من شر ما خلق',3],
+['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],
+['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً',3],
+['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم',7],
+['سبحان الله وبحمده',100]
+];
+const list=type=='morning'?morning:evening;
+document.querySelectorAll('li').forEach(li=>{
+if(li.textContent.includes('أصبحنا')||li.textContent.includes('أمسينا'))
+li.parentElement.style.display='none';
+});
+document.getElementById('adhkarList').innerHTML=list.map(x=>
+`<div class="dhikr-card" data-left="${x[1]}" onclick="tapDhikr(this)">${x[0]}<br><span class="left">المتبقي: ${x[1]}</span></div>`
+).join('');
+};
+// الأخضر على المحدد بس
+function greenGroup(texts){
+const btns=[...document.querySelectorAll('button')].filter(b=>texts.some(t=>b.textContent.includes(t)));
+btns.forEach(b=>b.addEventListener('click',()=>{
+btns.forEach(x=>{x.style.background='#1e293b';x.style.color='#fff';});
+b.style.background='#22c55e';b.style.color='#fff';b.style.fontWeight='bold';
+}));
+}
+greenGroup(['الأدوات','الألعاب','المفضلة','الديني']);
+greenGroup(['أذكار الصباح','أذكار المساء']);
+greenGroup(['سبحان الله','الحمد لله','الله أكبر','أستغفر الله']);
 </script></section></main>
 
 <footer>Adawaty © 2026</footer>
