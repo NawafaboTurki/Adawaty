@@ -1021,5 +1021,56 @@ document.querySelectorAll('button,div,a').forEach(el=>{
     el.addEventListener('click',()=>aiPanel.style.display='none');
   }
 });
+     </script><script>
+// تنقّل سلس بين الأقسام
+(function(){
+const markers={
+ 'الأدوات':['العملات','الحاسبة'],
+ 'الألعاب':['إكس أو ضد الذكاء'],
+ 'الديني':['مواقيت الصلاة'],
+ 'المفضلة':['لا توجد','مفضلة']
+};
+function findSec(name){
+  const ms=markers[name];
+  const cands=[...document.querySelectorAll('[id],section')].filter(e=>{
+    const t=e.innerText||'';
+    if(e.id=='gamesPanel'||e.id=='aiPanel')return false;
+    const hits=Object.values(markers).flat().filter(m=>t.includes(m)).length;
+    return ms.some(m=>t.includes(m))&&hits<=2&&t.length>20;
+  }).sort((a,b)=>a.innerText.length-b.innerText.length);
+  if(cands[0])return cands[0];
+  return document.querySelector('[id*="fav" i],[id*="favorite" i]');
+}
+const secs={};
+Object.keys(markers).forEach(n=>secs[n]=findSec(n));
+
+function navBtnOf(el){
+  for(let i=0;i<5&&el;i++){
+    const t=(el.innerText||'').trim();
+    const name=Object.keys(markers).find(n=>t.startsWith(n)&&t.length<20);
+    if(name)return{el,name};
+    el=el.parentElement;
+  }
+  return null;
+}
+const allBtns=[...document.querySelectorAll('button,div,a')].filter(el=>{
+  const t=(el.innerText||'').trim();
+  return Object.keys(markers).some(n=>t.startsWith(n))&&t.length<20&&el.children.length<3;
+});
+
+document.addEventListener('click',e=>{
+  const hit=navBtnOf(e.target);
+  if(!hit||!secs[hit.name])return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  Object.entries(secs).forEach(([n,s])=>{if(s)s.style.display=n==hit.name?'block':'none'});
+  const gp=document.getElementById('gamesPanel');
+  if(gp)gp.style.display=hit.name=='الألعاب'?'block':'none';
+  const ap=document.getElementById('aiPanel');
+  if(ap)ap.style.display='none';
+  allBtns.forEach(b=>{b.style.background='';b.classList.remove('active')});
+  hit.el.style.background='#22c55e';hit.el.style.color='#fff';
+  window.scrollTo({top:0,behavior:'smooth'});
+},true);
+})();
      </script></body>
 </html> 
