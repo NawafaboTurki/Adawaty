@@ -800,5 +800,26 @@ window.nwZekrShow=function(type){
     '<button onclick="nwZekrTap('+i+')">المتبقي: <span id="nwZekrLeft'+i+'">'+z[1]+'</span></button></div>').join('');
 };
 nwZekrShow(new Date().getHours()<12?'morning':'evening');
+</script><script>
+var nwME3=[
+  ['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، ربِّ أعوذ بك من الكسل وسوء الكِبَر، ربِّ أعوذ بك من عذاب في النار وعذاب في القبر',1],
+  ['اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور',1]
+];
+var nwEE3=[
+  ['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، ربِّ أعوذ بك من الكسل وسوء الكِبَر، ربِّ أعوذ بك من عذاب في النار وعذاب في القبر',1],
+  ['اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير',1]
+];
+window.nwZekrShow=function(type){
+  var mb=document.getElementById('nwZekrMorningBtn'),eb=document.getElementById('nwZekrEveningBtn');
+  mb.classList.toggle('on',type==='morning');
+  eb.classList.toggle('on',type==='evening');
+  mb.style.width='47%';eb.style.width='47%';
+  var list=(type==='morning'?nwME3:nwEE3).concat(nwAdhkar);
+  document.getElementById('nwZekrList').innerHTML=list.map(function(z,i){
+    return '<div class="zekr" id="nwZekr'+i+'"><p>'+z[0]+'</p>'+
+    '<button onclick="nwZekrTap('+i+')">المتبقي: <span id="nwZekrLeft'+i+'">'+z[1]+'</span></button></div>';
+  }).join('');
+};
+nwZekrShow(new Date().getHours()<12?'morning':'evening');
 </script></body>
 </html> 
