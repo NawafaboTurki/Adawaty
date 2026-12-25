@@ -145,7 +145,66 @@ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'))
 document.getElementById('tab-deen').classList.add('active');
 });
 </script>  
-</section></main>
+<script>
+// عدّاد الصلاة الجاية
+const np=document.createElement('div');
+np.id='nextPrayer';
+np.style.cssText='text-align:center;font-size:22px;margin:15px 0;font-weight:bold';
+document.getElementById('prayerTimes').before(np);
+fetch('https://api.aladhan.com/v1/timingsByCity?city=Riyadh&country=SA&method=4')
+.then(r=>r.json()).then(d=>{
+const t=d.data.timings;
+const prayers=[['الفجر',t.Fajr],['الظهر',t.Dhuhr],['العصر',t.Asr],['المغرب',t.Maghrib],['العشاء',t.Isha]];
+function tick(){
+const now=new Date();
+let target=null,name='';
+for(const p of prayers){
+const parts=p[1].split(':');
+const dt=new Date();dt.setHours(+parts[0],+parts[1],0);
+if(dt>now){target=dt;name=p[0];break;}
+}
+if(!target){
+const parts=prayers[0][1].split(':');
+target=new Date();target.setDate(target.getDate()+1);
+target.setHours(+parts[0],+parts[1],0);name='الفجر';
+}
+let diff=Math.floor((target-now)/1000);
+const h=Math.floor(diff/3600),m=Math.floor(diff%3600/60),s=diff%60;
+np.textContent='🕌 باقي على '+name+': '+h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+tick();setInterval(tick,1000);
+});
+// أذكار مساء مختلفة
+const oldShowAdhkar=showAdhkar;
+showAdhkar=function(type){
+if(type=='morning'){oldShowAdhkar('morning');return;}
+const evening=[
+['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له',1],
+['اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير',1],
+['قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',3],
+['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ',3],
+['قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ',3],
+['أعوذ بكلمات الله التامات من شر ما خلق',3],
+['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],
+['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً',3],
+['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم',7],
+['سبحان الله وبحمده',100]
+];
+document.getElementById('adhkarList').innerHTML=evening.map(x=>
+`<div class="dhikr-card" data-left="${x[1]}" onclick="tapDhikr(this)">${x[0]}<div class="left">المتبقي: ${x[1]}</div></div>`
+).join('');
+};
+// تطوير عدّاد التسبيح
+const goal=document.createElement('div');
+goal.id='tasbihGoal';
+document.getElementById('tasbihCount').after(goal);
+const oldTasbih=tasbih;
+tasbih=function(){
+oldTasbih();
+goal.textContent=count<33?'الهدف 33، باقي '+(33-count):count<100?'أحسنت، الهدف 100، باقي '+(100-count):'تم 100 ✓';
+if(count==33||count==100)navigator.vibrate&&navigator.vibrate(200);
+};
+</script></section></main>
 
 <footer>Adawaty © 2026</footer>
 <div id="toast"></div>
