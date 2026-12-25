@@ -714,5 +714,42 @@ function nwTasbihReset(){
   nwTasbihNum=0;
   document.getElementById('nwTasbihCount').textContent=0;
 }
+</script><script>
+(function(){
+  const deen=document.getElementById('nwDeen');
+  if(!deen)return;
+  const btns=[...document.querySelectorAll('button')];
+  const toolsBtn=btns.find(b=>b.textContent.includes('الأدوات'));
+  const gamesBtn=btns.find(b=>b.textContent.includes('الألعاب'));
+  if(!gamesBtn)return;
+  const nav=gamesBtn.parentElement;
+  nav.after(deen);
+  deen.style.display='none';
+
+  const deenBtn=document.createElement('button');
+  deenBtn.textContent='🕌 الديني';
+  deenBtn.className=gamesBtn.className;
+  deenBtn.style.cssText=gamesBtn.style.cssText;
+  gamesBtn.after(deenBtn);
+
+  let hidden=[];
+  deenBtn.onclick=function(){
+    hidden=[];
+    [...deen.parentElement.children].forEach(el=>{
+      if(el!==deen&&el!==nav&&el.tagName!=='H1'&&el.tagName!=='SCRIPT'&&el.tagName!=='STYLE'){
+        if(el.style.display!=='none'){hidden.push(el);el.style.display='none'}
+      }
+    });
+    deen.style.display='block';
+  };
+  [toolsBtn,gamesBtn].forEach(b=>{
+    if(!b)return;
+    b.addEventListener('click',function(){
+      deen.style.display='none';
+      hidden.forEach(el=>el.style.display='');
+      hidden=[];
+    },true);
+  });
+})();
 </script></body>
 </html> 
