@@ -204,6 +204,13 @@ oldTasbih();
 goal.textContent=count<33?'الهدف 33، باقي '+(33-count):count<100?'أحسنت، الهدف 100، باقي '+(100-count):'تم 100 ✓';
 if(count==33||count==100)navigator.vibrate&&navigator.vibrate(200);
 };
+</script><script>
+tasbih=function(){
+count++;
+document.getElementById('tasbihCount').textContent=count;
+const g=document.getElementById('tasbihGoal');
+if(g)g.textContent='';
+};
 </script></section></main>
 
 <footer>Adawaty © 2026</footer>
