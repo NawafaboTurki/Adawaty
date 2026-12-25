@@ -647,6 +647,21 @@ const found=tabs5.filter(function(n){return t.includes(n);});
 if(found.length===1)setTimeout(function(){setActive5(found[0]);},0);
 });
 })();
+</script><script>
+(function(){
+function bigShapes(){
+document.querySelectorAll('button,div').forEach(function(el){
+const t=el.textContent.trim();
+if(t==='✖'||t==='⭕'||t==='❌'||t==='X'||t==='O'||t==='✕'||t==='○'){
+el.style.setProperty('font-size','48px','important');
+el.style.setProperty('line-height','1','important');
+el.style.setProperty('min-height','96px','important');
+}
+});
+}
+bigShapes();
+new MutationObserver(bigShapes).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
 </script></main>
 
 <footer>Adawaty © 2026</footer>
