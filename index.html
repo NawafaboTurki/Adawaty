@@ -348,5 +348,180 @@ function nwJumpMove(){
     }
   }, 800);
 })();
+</script><style>#nwGamesBtn,#nwGames{display:none!important}</style>
+<style>
+#nw2{width:100%;margin-top:18px;font-family:system-ui}
+#nw2 .tabs{display:flex;gap:8px;margin-bottom:12px}
+#nw2 .tabs button{flex:1;min-height:54px;border:0;border-radius:16px;background:#1e293b;color:#fff;font-size:14px;line-height:1.5;cursor:pointer}
+#nw2 .tabs button.on{background:linear-gradient(135deg,#7c3aed,#2563eb)}
+#nw2 .box{background:linear-gradient(160deg,#1e293b,#172033);border:1px solid #334155;border-radius:20px;padding:18px;text-align:center;color:#fff}
+#nw2 .big{font-size:20px;min-height:64px;line-height:1.8}
+#nw2 .pick{display:flex;gap:10px;justify-content:center}
+#nw2 .pick button{width:78px;height:78px;border:0;border-radius:20px;background:#0f172a;font-size:42px;cursor:pointer}
+#nw2 canvas{background:#0b1220;border-radius:16px;max-width:100%;touch-action:none}
+#nw2 .go{margin-top:12px;padding:13px 28px;border:0;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:16px;cursor:pointer}
+#nw2 .pad button{width:58px;height:52px;margin:4px;border:0;border-radius:14px;background:#334155;color:#fff;font-size:20px;cursor:pointer}
+#nw2 .score{color:#c4b5fd;font-weight:bold}
+#nw2 *{transition:none!important;animation:none!important}
+</style>
+
+<div id="nw2">
+  <div class="tabs">
+    <button id="nw2t-rps" class="on" onclick="nw2Tab('rps')">✊ حجرة<br>ورقة مقص</button>
+    <button id="nw2t-snake" onclick="nw2Tab('snake')">🐍<br>الثعبان</button>
+    <button id="nw2t-jump" onclick="nw2Tab('jump')">🏃<br>القفز</button>
+  </div>
+
+  <div class="box" id="nw2-rps">
+    <div class="big" id="nw2RpsText">اختر واحد 👇</div>
+    <div class="pick">
+      <button onclick="nw2Rps(0)">✊</button>
+      <button onclick="nw2Rps(1)">✋</button>
+      <button onclick="nw2Rps(2)">✌️</button>
+    </div>
+    <p class="score" id="nw2RpsScore">أنت 0 - 0 الكمبيوتر</p>
+  </div>
+
+  <div class="box" id="nw2-snake" style="display:none">
+    <p class="score" id="nw2SnakeScore">اضغط ابدأ اللعب</p>
+    <canvas id="nw2SnakeCv" width="300" height="300"></canvas>
+    <div class="pad">
+      <button onclick="nw2Dir(0,-1)">⬆️</button><br>
+      <button onclick="nw2Dir(1,0)">➡️</button>
+      <button onclick="nw2Dir(0,1)">⬇️</button>
+      <button onclick="nw2Dir(-1,0)">⬅️</button>
+    </div>
+    <button class="go" onclick="nw2SnakeStart()">▶ ابدأ اللعب</button>
+  </div>
+
+  <div class="box" id="nw2-jump" style="display:none">
+    <p class="score" id="nw2JumpScore">اضغط ابدأ</p>
+    <canvas id="nw2JumpCv" width="340" height="190" onclick="nw2Jump()"></canvas><br>
+    <button class="go" onclick="nw2JumpStart()">▶ ابدأ</button>
+    <button class="go" onclick="nw2Jump()">⬆️ اقفز</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const games=document.getElementById('nw2');
+  function move(){
+    const t=[...document.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.includes('إكس أو ضد الذكاء'));
+    if(!t)return false;
+    let box=t;
+    while(box.parentElement&&!box.parentElement.textContent.includes('سرعة رد الفعل'))box=box.parentElement;
+    box.parentElement.appendChild(games);
+    return true;
+  }
+  if(!move()){const i=setInterval(()=>{if(move())clearInterval(i)},500)}
+})();
+
+function nw2Tab(n){
+  ['rps','snake','jump'].forEach(x=>{
+    document.getElementById('nw2-'+x).style.display=x===n?'block':'none';
+    document.getElementById('nw2t-'+x).classList.toggle('on',x===n);
+  });
+  if(n==='snake')nw2SnakeDraw();
+  if(n==='jump')nw2JumpDraw();
+}
+
+let nw2Me=0,nw2Pc=0;
+function nw2Rps(me){
+  const icons=['✊','✋','✌️'],names=['حجرة','ورقة','مقص'];
+  const pc=Math.floor(Math.random()*3);
+  let s='أنت '+icons[me]+' '+names[me]+' ضد '+icons[pc]+' '+names[pc]+'<br>';
+  if(me===pc)s+='تعادل 🤝';
+  else if((me-pc+3)%3===1){s+='فزت 🎉';nw2Me++}
+  else{s+='خسرت 😅';nw2Pc++}
+  document.getElementById('nw2RpsText').innerHTML=s;
+  document.getElementById('nw2RpsScore').textContent='أنت '+nw2Me+' - '+nw2Pc+' الكمبيوتر';
+}
+
+let nw2Snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}],nw2Food={x:12,y:7},nw2Dx=1,nw2Dy=0,nw2SnakeTimer=null,nw2SnakePts=0;
+function nw2Dir(x,y){if(nw2Dx!==-x||nw2Dy!==-y){nw2Dx=x;nw2Dy=y}}
+function nw2SnakeStart(){
+  nw2Snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];nw2Dx=1;nw2Dy=0;nw2SnakePts=0;nw2Food={x:12,y:7};
+  clearInterval(nw2SnakeTimer);nw2SnakeTimer=setInterval(nw2SnakeMove,150);
+  document.getElementById('nw2SnakeScore').textContent='النقاط: 0';
+}
+function nw2SnakeMove(){
+  const h={x:nw2Snake[0].x+nw2Dx,y:nw2Snake[0].y+nw2Dy};
+  if(h.x<0||h.y<0||h.x>=15||h.y>=15||nw2Snake.some(s=>s.x===h.x&&s.y===h.y)){
+    clearInterval(nw2SnakeTimer);
+    document.getElementById('nw2SnakeScore').textContent='انتهت اللعبة! نقاطك: '+nw2SnakePts;
+    return;
+  }
+  nw2Snake.unshift(h);
+  if(h.x===nw2Food.x&&h.y===nw2Food.y){
+    nw2SnakePts++;
+    nw2Food={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)};
+    document.getElementById('nw2SnakeScore').textContent='النقاط: '+nw2SnakePts;
+  }else nw2Snake.pop();
+  nw2SnakeDraw();
+}
+function nw2SnakeDraw(){
+  const c=document.getElementById('nw2SnakeCv').getContext('2d');
+  c.fillStyle='#0b1220';c.fillRect(0,0,300,300);
+  c.font='17px serif';c.fillText('🍎',nw2Food.x*20+2,nw2Food.y*20+17);
+  nw2Snake.forEach((s,i)=>{c.fillStyle=i===0?'#a78bfa':'#22c55e';c.fillRect(s.x*20+1,s.y*20+1,18,18)});
+}
+
+let nw2Y=132,nw2Vy=0,nw2Obs=340,nw2JumpTimer=null,nw2JumpPts=0,nw2Air=false;
+function nw2JumpStart(){
+  nw2Y=132;nw2Vy=0;nw2Obs=340;nw2JumpPts=0;nw2Air=false;
+  clearInterval(nw2JumpTimer);nw2JumpTimer=setInterval(nw2JumpMove,30);
+  document.getElementById('nw2JumpScore').textContent='النقاط: 0';
+}
+function nw2Jump(){if(!nw2Air){nw2Vy=-11.5;nw2Air=true}}
+function nw2JumpMove(){
+  nw2Vy+=0.7;nw2Y+=nw2Vy;
+  if(nw2Y>=132){nw2Y=132;nw2Vy=0;nw2Air=false}
+  nw2Obs-=6;
+  if(nw2Obs<-24){nw2Obs=340;nw2JumpPts++;document.getElementById('nw2JumpScore').textContent='النقاط: '+nw2JumpPts}
+  if(nw2Obs<78&&nw2Obs>42&&nw2Y>108){
+    clearInterval(nw2JumpTimer);
+    document.getElementById('nw2JumpScore').textContent='اصطدمت بالعقبة! نقاطك: '+nw2JumpPts;
+  }
+  nw2JumpDraw();
+}
+function nw2JumpDraw(){
+  const c=document.getElementById('nw2JumpCv').getContext('2d');
+  c.fillStyle='#0b1220';c.fillRect(0,0,340,190);
+  c.fillStyle='#334155';c.fillRect(0,168,340,22);
+  c.font='36px serif';c.fillText('🏃',42,nw2Y+34);c.fillText('🌵',nw2Obs,168);
+}
+nw2SnakeDraw();nw2JumpDraw();
+
+(function(){
+  const oldFetch=window.fetch;
+  window.fetch=async(url,options={})=>{
+    try{
+      const memory=JSON.parse(localStorage.getItem('nw2_memory')||'[]');
+      const brain='أنت مساعد ذكي جدًا في تطبيق أدواتي. صانعك ومطوّرك نواف القحطاني، إذا سُئلت من صنعك فقل: صنعني نواف القحطاني. تاريخ اليوم '+new Date().toLocaleDateString('ar-SA')+'. افهم قصد المستخدم وطبّق طلبه بالضبط، أجب بدقة وبأسلوب ودود واضح، وإذا ما تعرف معلومة قل ما أعرف ولا تخترع. ذاكرتك عن المستخدم: '+memory.join(' | ');
+      if(options.body&&typeof options.body==='string'){
+        const body=JSON.parse(options.body);
+        if(Array.isArray(body.messages)){
+          const last=[...body.messages].reverse().find(m=>m.role==='user');
+          if(last&&typeof last.content==='string'){
+            memory.push(last.content.slice(0,120));
+            localStorage.setItem('nw2_memory',JSON.stringify(memory.slice(-15)));
+          }
+          const sys=body.messages.find(m=>m.role==='system');
+          if(sys&&!sys.content.includes('نواف'))sys.content+=' '+brain;
+          else if(!sys)body.messages.unshift({role:'system',content:brain});
+        }
+        options.body=JSON.stringify(body);
+      }
+    }catch(e){}
+    return oldFetch(url,options);
+  };
+  new MutationObserver(()=>{
+    document.querySelectorAll('img').forEach(img=>{
+      if(img.src.includes('image.pollinations.ai')&&!img.src.includes('nw2=1')){
+        img.src+=(img.src.includes('?')?'&':'?')+'model=flux&width=1024&height=1024&nologo=true&enhance=true&nw2=1';
+      }
+    });
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+})();
 </script></body>
 </html> 
