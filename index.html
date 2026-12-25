@@ -483,6 +483,34 @@ s.style.setProperty('display','none','important');
 }
 },100);
 })();
+</script><script>
+(function(){
+let currentMain='الأدوات';
+const mains=['الأدوات','الألعاب','المفضلة'];
+document.addEventListener('click',function(e){
+const t=e.target.textContent.trim();
+if(t.length>20)return;
+mains.forEach(function(m){
+if(t.includes(m))currentMain=m;
+});
+},true);
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+const t=b.textContent.trim();
+if(t.length>20)return;
+mains.forEach(function(m){
+if(!t.includes(m))return;
+if(m===currentMain){
+b.classList.add('active');
+b.style.setProperty('background','#22c55e','important');
+}else{
+b.classList.remove('active');
+b.style.setProperty('background','#1e293b','important');
+}
+});
+});
+},50);
+})();
 </script></main>
 
 <footer>Adawaty © 2026</footer>
