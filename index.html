@@ -285,7 +285,72 @@ greenGroup(['سبحان الله','الحمد لله','الله أكبر','أس�
 #prayerTimes{background:linear-gradient(145deg,#0e2a1c,#10241b)!important;border:1px solid #1e4d33}
 .dhikr-card{background:linear-gradient(145deg,#0e2a1c,#0f2018)!important;border:1px solid #1e4d33!important}
 #prayerTimes div{border-bottom-color:#1e4d33!important}
-</style></section></main>
+</style><script>
+// مستطيل الصلوات: الاسم وتحته الوقت، والعدّاد تحت الكل
+const pt3=document.getElementById('prayerTimes');
+const buildPrayers=()=>{
+if(pt3.dataset.done3)return true;
+const matches=[...pt3.textContent.matchAll(/(الفجر|الشروق|الظهر|العصر|المغرب|العشاء)\s*(\d{1,2}:\d{2})/g)];
+if(matches.length<5)return false;
+pt3.dataset.done3=1;
+pt3.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">'
++matches.map(m=>`<div style="background:rgba(34,197,94,.08);border:1px solid #1e4d33;border-radius:14px;padding:12px 4px"><div style="font-size:17px">${m[1]}</div><div style="color:#4ade80;font-weight:bold;font-size:18px;margin-top:4px">${m[2]}</div></div>`).join('')
++'</div><div id="nextPrayer2" style="text-align:center;font-size:19px;font-weight:bold;margin-top:14px;padding-top:12px;border-top:1px solid #1e4d33"></div>';
+const oldNp=document.getElementById('nextPrayer');
+if(oldNp)oldNp.style.display='none';
+return true;
+};
+const waitPrayers=setInterval(()=>{if(buildPrayers())clearInterval(waitPrayers);},500);
+// العدّاد بتوقيت الرياض
+fetch('https://api.aladhan.com/v1/timingsByCity?city=Riyadh&country=SA&method=4')
+.then(r=>r.json()).then(d=>{
+const t=d.data.timings;
+const prayers=[['الفجر',t.Fajr],['الظهر',t.Dhuhr],['العصر',t.Asr],['المغرب',t.Maghrib],['العشاء',t.Isha]];
+function riyadhNow(){
+return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Riyadh'}));
+}
+function tick2(){
+const el=document.getElementById('nextPrayer2');
+if(!el)return;
+const now=riyadhNow();
+let target=null,name='';
+for(const p of prayers){
+const parts=p[1].split(':');
+const dt=new Date(now);dt.setHours(+parts[0],+parts[1],0);
+if(dt>now){target=dt;name=p[0];break;}
+}
+if(!target){
+const parts=prayers[0][1].split(':');
+target=new Date(now);target.setDate(target.getDate()+1);
+target.setHours(+parts[0],+parts[1],0);name='الفجر';
+}
+let diff=Math.floor((target-now)/1000);
+const h=Math.floor(diff/3600),m=Math.floor(diff%3600/60),s=diff%60;
+el.textContent='🕌 باقي على '+name+': '+h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+setInterval(tick2,1000);tick2();
+});
+// السبحة دائرية وزر الأذكار الأخرى تحتها
+document.querySelectorAll('button').forEach(b=>{
+if(b.textContent.includes('سبّح'))
+b.style.cssText='width:150px;height:150px;border-radius:50%!important;font-size:24px!important;display:block;margin:15px auto;box-shadow:0 6px 20px rgba(34,197,94,.5)';
+});
+const dhikrBtns3=[...document.querySelectorAll('button')].filter(b=>
+['سبحان الله','الحمد لله','الله أكبر','أستغفر الله'].includes(b.textContent.trim()));
+dhikrBtns3.forEach(b=>b.style.display='none');
+if(![...document.querySelectorAll('button')].some(b=>b.textContent.includes('أذكار أخرى'))){
+const other3=document.createElement('button');
+other3.textContent='الأذكار الأخرى 🔄';
+other3.style.cssText='width:100%;background:#0e2a1c;color:#fff;border:1px solid #1e4d33;border-radius:12px;font-size:17px;padding:13px;margin-top:8px';
+let dhikrIndex3=0;
+other3.onclick=()=>{
+dhikrIndex3=(dhikrIndex3+1)%dhikrBtns3.length;
+dhikrBtns3[dhikrIndex3].click();
+};
+const resetBtn3=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()=='تصفير');
+if(resetBtn3)resetBtn3.after(other3);
+}
+</script></section></main>
 
 <footer>Adawaty © 2026</footer>
 <div id="toast"></div>
