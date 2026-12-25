@@ -751,5 +751,20 @@ function nwTasbihReset(){
     },true);
   });
 })();
+</script><script>
+(function(){
+  const btns=[...document.querySelectorAll('button')];
+  const toolsBtn=btns.find(b=>b.textContent.includes('الأدوات'));
+  if(!toolsBtn)return;
+  const nav=toolsBtn.parentElement;
+  nav.style.display='grid';
+  nav.style.gridTemplateColumns='1fr 1fr';
+  nav.style.gap='10px';
+  [...nav.children].forEach(b=>{
+    b.style.width='100%';
+    b.style.margin='0';
+    b.style.boxSizing='border-box';
+  });
+})();
 </script></body>
 </html> 
