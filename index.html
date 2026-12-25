@@ -707,6 +707,77 @@ diniBtn.style.setProperty('visibility','visible','important');
 moveDini();
 new MutationObserver(moveDini).observe(document.body,{childList:true,subtree:true});
 })();
+</script><script>
+(function(){
+const dict={
+'ديني':'Deen',
+'الصلوات':'Prayers',
+'الفجر':'Fajr',
+'الشروق':'Sunrise',
+'الظهر':'Dhuhr',
+'العصر':'Asr',
+'المغرب':'Maghrib',
+'العشاء':'Isha',
+'المتبقي على':'Time left until',
+'أذكار الصباح':'Morning Adhkar',
+'أذكار المساء':'Evening Adhkar',
+'الأذكار':'Adhkar',
+'المسبحة':'Tasbih',
+'سبّح':'Tap',
+'تصفير':'Reset',
+'القرآن':'Quran',
+'السورة':'Surah',
+'الآية':'Verse',
+'تفسير':'Tafsir',
+'أسماء الله الحسنى':'99 Names of Allah',
+'أدعية':'Duas',
+'القبلة':'Qibla',
+'التاريخ الهجري':'Hijri Date',
+'رمضان':'Ramadan',
+'اختر السورة':'Choose Surah',
+'ابحث':'Search'
+};
+const rev={};
+Object.keys(dict).forEach(function(k){rev[dict[k]]=k;});
+let applying=false;
+function isEn(){
+const h=document.documentElement;
+if(h.lang&&h.lang.startsWith('en'))return true;
+if(h.dir==='ltr')return true;
+const t=document.body.textContent;
+return t.includes('Tools')||t.includes('Games')||t.includes('Favorites');
+}
+function translateNode(node,map){
+const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+let n;
+while(n=walker.nextNode()){
+let txt=n.nodeValue;
+Object.keys(map).sort(function(a,b){return b.length-a.length;}).forEach(function(k){
+txt=txt.split(k).join(map[k]);
+});
+if(txt!==n.nodeValue)n.nodeValue=txt;
+}
+}
+function applyLang(){
+if(applying)return;
+applying=true;
+const map=isEn()?dict:rev;
+const pt=document.getElementById('prayerTimes');
+const sec=pt?pt.closest('section'):null;
+if(sec)translateNode(sec,map);
+document.querySelectorAll('button').forEach(function(b){
+const t=b.textContent.trim();
+if(t.length<40&&(t.includes('ديني')||t.includes('Deen')))translateNode(b,map);
+});
+applying=false;
+}
+applyLang();
+new MutationObserver(function(){setTimeout(applyLang,50);}).observe(document.body,{childList:true,subtree:true,characterData:true});
+document.addEventListener('click',function(){
+setTimeout(applyLang,300);
+setTimeout(applyLang,800);
+});
+})();
 </script></main>
 
 <footer>Adawaty © 2026</footer>
