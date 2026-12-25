@@ -662,6 +662,29 @@ el.style.setProperty('min-height','96px','important');
 bigShapes();
 new MutationObserver(bigShapes).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
+</script><script>
+(function(){
+function prayerCards(){
+const pt=document.getElementById('prayerTimes');
+if(!pt)return;
+pt.style.setProperty('display','grid','important');
+pt.style.setProperty('grid-template-columns','repeat(3,1fr)','important');
+pt.style.setProperty('gap','10px','important');
+Array.from(pt.children).forEach(function(card){
+card.style.setProperty('background','#1e293b','important');
+card.style.setProperty('border','1px solid #334155','important');
+card.style.setProperty('border-radius','14px','important');
+card.style.setProperty('padding','14px 6px','important');
+card.style.setProperty('text-align','center','important');
+card.style.setProperty('display','flex','important');
+card.style.setProperty('flex-direction','column','important');
+card.style.setProperty('gap','6px','important');
+card.style.setProperty('font-size','17px','important');
+});
+}
+prayerCards();
+new MutationObserver(prayerCards).observe(document.body,{childList:true,subtree:true});
+})();
 </script></main>
 
 <footer>Adawaty © 2026</footer>
