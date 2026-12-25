@@ -766,5 +766,39 @@ function nwTasbihReset(){
     b.style.boxSizing='border-box';
   });
 })();
+</script><script>
+(function(){
+  let current='tools';
+  document.addEventListener('click',function(e){
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.textContent.includes('الديني'))current='deen';
+    else if(b.textContent.includes('الأدوات')||b.textContent.includes('الألعاب')||b.textContent.includes('المفضلة'))current='other';
+  },true);
+  setInterval(function(){
+    const deen=document.getElementById('nwDeen');
+    if(deen)deen.style.display=(current==='deen'?'block':'none');
+  },200);
+})();
+
+const nwMorningExtra=[
+  ['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، ربِّ أعوذ بك من الكسل وسوء الكِبَر، ربِّ أعوذ بك من عذاب في النار وعذاب في القبر',1],
+  ['اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور',1],
+  ['اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر',1]
+];
+const nwEveningExtra=[
+  ['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، ربِّ أعوذ بك من الكسل وسوء الكِبَر، ربِّ أعوذ بك من عذاب في النار وعذاب في القبر',1],
+  ['اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير',1],
+  ['اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر',1]
+];
+window.nwZekrShow=function(type){
+  document.getElementById('nwZekrMorningBtn').classList.toggle('on',type==='morning');
+  document.getElementById('nwZekrEveningBtn').classList.toggle('on',type==='evening');
+  const list=(type==='morning'?nwMorningExtra:nwEveningExtra).concat(nwAdhkar);
+  document.getElementById('nwZekrList').innerHTML=list.map((z,i)=>
+    '<div class="zekr" id="nwZekr'+i+'"><p>'+z[0]+'</p>'+
+    '<button onclick="nwZekrTap('+i+')">المتبقي: <span id="nwZekrLeft'+i+'">'+z[1]+'</span></button></div>').join('');
+};
+nwZekrShow(new Date().getHours()<12?'morning':'evening');
 </script></body>
 </html> 
