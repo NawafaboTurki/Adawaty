@@ -1037,7 +1037,7 @@ function findSec(name){
     if(e.id=='gamesPanel'||e.id=='aiPanel')return false;
     const hits=Object.values(markers).flat().filter(m=>t.includes(m)).length;
     return ms.some(m=>t.includes(m))&&hits<=2&&t.length>20;
-  }).sort((a,b)=>a.innerText.length-b.innerText.length);
+  }).sort((a,b)=>b.innerText.length-a.innerText.length);
   if(cands[0])return cands[0];
   return document.querySelector('[id*="fav" i],[id*="favorite" i]');
 }
