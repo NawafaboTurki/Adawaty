@@ -350,6 +350,45 @@ dhikrBtns3[dhikrIndex3].click();
 const resetBtn3=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()=='تصفير');
 if(resetBtn3)resetBtn3.after(other3);
 }
+</script><style>
+#prayerTimes{width:100%;box-sizing:border-box;overflow:hidden}
+#prayerTimes>div{display:grid!important}
+#prayerTimes div div{display:block!important;text-align:center}
+</style>
+<script>
+(function(){
+// ١) الضغط على الذكر ينقص المتبقي
+const prevShow=showAdhkar;
+showAdhkar=function(type){
+prevShow(type);
+document.querySelectorAll('.dhikr-card').forEach(card=>{
+card.onclick=function(){
+let left=+card.dataset.left;
+if(left<=0)return;
+left--;
+card.dataset.left=left;
+card.querySelector('.left').textContent=left==0?'تم ✓':'المتبقي: '+left;
+if(left==0)card.style.opacity='.55';
+};
+});
+};
+// ٢) إطفاء زر الديني عند الخروج من الأدوات
+const diniBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('الديني'));
+if(diniBtn){
+const subRow=diniBtn.parentElement;
+document.querySelectorAll('button').forEach(b=>{
+if(b.textContent.includes('الألعاب')||b.textContent.includes('المفضلة')){
+b.addEventListener('click',()=>{
+diniBtn.classList.remove('active');
+subRow.style.display='none';
+});
+}
+if(b.textContent.includes('الأدوات')){
+b.addEventListener('click',()=>{subRow.style.display='';});
+}
+});
+}
+})();
 </script></section></main>
 
 <footer>Adawaty © 2026</footer>
