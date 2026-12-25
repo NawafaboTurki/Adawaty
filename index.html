@@ -324,5 +324,29 @@ function nwJumpMove(){
   const rpsBtn = document.querySelector('#nwGames button[onclick="nwTab(\'rps\')"]');
   if(rpsBtn) rpsBtn.innerHTML = '✊ حجرة<br>ورقة مقص';
 })();
+</script><script>
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+    #nwGames *{transition:none!important;animation:none!important}
+    #nwGames button[onclick^="nwTab"]{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+    #nwJumpCanvas{height:190px!important}
+  `;
+  document.head.appendChild(style);
+
+  const oldAlert = window.alert;
+  window.alert = function(msg){
+    if(String(msg).includes('نقاطك')) return;
+    oldAlert(msg);
+  };
+
+  setTimeout(function(){
+    if(typeof nwSnakeStart === 'function'){
+      nwSnakeStart();
+      clearInterval(nwSnakeTimer);
+      document.getElementById('nwSnakeScore').textContent = 'اضغط ابدأ اللعب';
+    }
+  }, 800);
+})();
 </script></body>
 </html> 
