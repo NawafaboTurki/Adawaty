@@ -844,5 +844,117 @@ function fixAll(){
   if(c) document.documentElement.classList.toggle('light-fix', (+c[0]*299 + +c[1]*587 + +c[2]*114)/1000 > 150);
 }
 fixAll(); setInterval(fixAll,600);
+</script><style>
+.ai-fix{white-space:nowrap!important;text-align:center!important;font-size:14px!important}
+html.light-fix .colorful-btn{filter:saturate(.68) brightness(1.14) contrast(.95)}
+</style>
+
+<div id="jumpBox" style="display:none;max-width:520px;margin:16px auto;padding:14px;border-radius:22px;background:linear-gradient(135deg,#6a5cff,#00c2ff);box-shadow:0 10px 30px rgba(0,0,0,.25)">
+  <h3 style="text-align:center;color:#fff;margin:4px">🦘 لعبة القفز</h3>
+  <canvas id="jumpGame" width="480" height="260" style="width:100%;border-radius:16px;touch-action:none"></canvas>
+  <p style="text-align:center;color:#fff;margin:8px">المس للقفز، والمس بالهواء للدبل جمب</p>
+</div>
+
+<script>
+// ١) ذكاء اصطناعي سطر واحد + ألوان النهاري
+function fixAll(){
+  document.querySelectorAll('button,div,a').forEach(el=>{
+    const t=el.innerText||'';
+    const childHas=[...el.children].some(c=>(c.innerText||'').includes('ذكاء'));
+    if(t.includes('ذكاء')&&t.includes('اصطناعي')&&!childHas&&!el.classList.contains('ai-fix')){
+      el.classList.add('ai-fix');
+      el.innerHTML='🤖 ذكاء اصطناعي';
+    }
+    if(getComputedStyle(el).backgroundImage.includes('gradient')) el.classList.add('colorful-btn');
+  });
+  const c=getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+  if(c) document.documentElement.classList.toggle('light-fix',(+c[0]*299 + +c[1]*587 + +c[2]*114)/1000>150);
+}
+fixAll();setInterval(fixAll,600);
+
+// ٢) لعبة القفز: ألوان حلوة + حفظ أعلى نقاط
+const cv=document.getElementById('jumpGame'),ctx=cv.getContext('2d');
+let y=190,vy=0,jumps=0,score=0,speed=5,obs=[],frame=0,over=false,holding=false;
+let best=+localStorage.getItem('jumpBest')||0;
+function jump(){
+  if(over){y=190;vy=0;score=0;speed=5;obs=[];over=false;return}
+  if(jumps<2){vy=jumps?-11:-14;jumps++;holding=true}
+}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+addEventListener('pointerup',()=>{if(holding&&vy<-6)vy=-6;holding=false});
+addEventListener('keydown',e=>{if(e.code=='Space'){e.preventDefault();jump()}});
+function loop(){
+  let sky=ctx.createLinearGradient(0,0,0,260);
+  sky.addColorStop(0,'#4facfe');sky.addColorStop(.7,'#a8e6ff');sky.addColorStop(1,'#fff3b0');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,480,260);
+  ctx.font='42px serif';ctx.fillText('☀️',415,48);
+  ctx.font='34px serif';
+  ctx.fillText('☁️',430-(frame*.4%560),55);
+  ctx.fillText('☁️',180-(frame*.25%560),85);
+  ctx.fillStyle='#7ed491';ctx.beginPath();ctx.arc(70,245,90,Math.PI,0);ctx.arc(390,250,110,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#43aa5b';ctx.fillRect(0,228,480,32);
+  ctx.fillStyle='#2f7d43';ctx.fillRect(0,228,480,6);
+  if(!over){
+    vy+=holding&&vy<0?0.45:0.75;y+=vy;
+    if(y>=190){y=190;vy=0;jumps=0}
+    frame++;score+=0.1;speed=5+score/120;
+    if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem('jumpBest',best)}
+    if(frame%85==0)obs.push({x:490,w:24});
+    obs.forEach(o=>o.x-=speed);obs=obs.filter(o=>o.x>-40);
+    obs.forEach(o=>{if(o.x<76&&o.x+o.w>50&&y+36>192)over=true});
+  }
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(62,232,Math.max(8,24-(190-y)*.06),6,0,0,7);ctx.fill();
+  ctx.font='38px serif';ctx.fillText('🦘',42,y+38);
+  ctx.font='34px serif';obs.forEach(o=>ctx.fillText('🌵',o.x,228));
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.roundRect(318,10,152,58,14);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 18px sans-serif';
+  ctx.fillText('النقاط: '+Math.floor(score),390,34);
+  ctx.fillText('🏆 الأعلى: '+best,390,58);
+  if(over){
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,480,260);
+    ctx.fillStyle='#fff';ctx.font='bold 30px sans-serif';ctx.fillText('انتهت اللعبة!',165,115);
+    ctx.font='20px sans-serif';ctx.fillText('المس للعب من جديد',165,150);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ٣) الأقسام تفتح بسرعة وكل قسم بمكانه
+const panel=document.createElement('div');
+panel.id='gamesPanel';
+panel.style.cssText='display:none;max-width:560px;margin:10px auto;padding:10px';
+panel.innerHTML='<h2 style="text-align:center">🎮 الألعاب</h2>';
+document.body.appendChild(panel);
+const jb=document.getElementById('jumpBox');
+panel.appendChild(jb);jb.style.display='block';
+
+const map={
+  'الألعاب':['game','games'],
+  'أدواتي':['tool','tools','home','main'],
+  'ذكاء اصطناعي':['ai','chat'],
+  'المفضلة':['fav','favorite'],
+  'الإعدادات':['setting','settings']
+};
+function findSec(keys){
+  return [...document.querySelectorAll('[id]')].find(e=>
+    keys.some(k=>e.id.toLowerCase().includes(k))&&e.id!='gamesPanel'&&e.id!='jumpBox');
+}
+const sections={};
+for(const name in map) sections[name]=name=='الألعاب'?panel:findSec(map[name]);
+
+document.querySelectorAll('button,div,a').forEach(el=>{
+  const t=(el.innerText||'').trim();
+  for(const name in map){
+    if(t.includes(name)&&t.length<30&&el.children.length<3){
+      el.addEventListener('click',()=>{
+        const target=sections[name];
+        if(!target) return;
+        Object.values(sections).forEach(s=>{if(s)s.style.display='none'});
+        target.style.display='block';
+        window.scrollTo(0,0);
+      });
+    }
+  }
+});
 </script></body>
 </html> 
