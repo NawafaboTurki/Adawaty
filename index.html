@@ -463,7 +463,7 @@ if(t.includes('الأدوات')){inTools2=true;diniOpen2=false;}
 setInterval(function(){
 document.querySelectorAll('button').forEach(b=>{
 if(!b.textContent.includes('الديني'))return;
-b.style.setProperty('display','inline-block','important');
+b.style.setProperty('display',inTools2?'inline-block':'none','important');
 if(!diniOpen2){
 b.classList.remove('active');
 b.style.setProperty('background','#1e293b','important');
