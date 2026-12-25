@@ -112,6 +112,39 @@ footer{text-align:center;opacity:.7;padding:24px}
 <section id="sec-deen" style="display:none">
 <h2>🕌 الديني</h2>
 <div id="prayerTimes">جاري تحميل مواقيت الصلاة...</div>
+<div style="margin-top:20px">
+<button onclick="showAdhkar('morning')">🌅 أذكار الصباح</button>
+<button onclick="showAdhkar('evening')">🌙 أذكار المساء</button>
+<div id="adhkarList" style="margin-top:10px;line-height:2"></div>
+</div>
+<div style="margin-top:20px;text-align:center">
+<h3>📿 السبحة</h3>
+<div id="tasbihText" style="font-size:24px">سبحان الله</div>
+<div id="tasbihCount" style="font-size:40px">0</div>
+<button onclick="tasbih()" style="font-size:20px;padding:15px 40px">سبّح</button>
+<button onclick="resetTasbih()">تصفير</button>
+<br>
+<button onclick="setTasbih('سبحان الله')">سبحان الله</button>
+<button onclick="setTasbih('الحمد لله')">الحمد لله</button>
+<button onclick="setTasbih('الله أكبر')">الله أكبر</button>
+<button onclick="setTasbih('أستغفر الله')">أستغفر الله</button>
+</div>
+<script>
+let count=0;
+function tasbih(){count++;document.getElementById('tasbihCount').textContent=count;}
+function resetTasbih(){count=0;document.getElementById('tasbihCount').textContent=0;}
+function setTasbih(t){document.getElementById('tasbihText').textContent=t;resetTasbih();}
+function showAdhkar(type){
+const morning=['أصبحنا وأصبح الملك لله','اللهم بك أصبحنا وبك أمسينا','رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً','سبحان الله وبحمده ١٠٠ مرة','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير'];
+const evening=['أمسينا وأمسى الملك لله','اللهم بك أمسينا وبك أصبحنا','رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً','سبحان الله وبحمده ١٠٠ مرة','أعوذ بكلمات الله التامات من شر ما خلق'];
+const list=type=='morning'?morning:evening;
+document.getElementById('adhkarList').innerHTML=list.map(x=>'• '+x).join('<br>');
+}
+document.getElementById('tab-deen').addEventListener('click',()=>{
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.getElementById('tab-deen').classList.add('active');
+});
+</script>  
 </section></main>
 
 <footer>Adawaty © 2026</footer>
