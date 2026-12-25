@@ -4,7 +4,24 @@
 <meta name="theme-color" content="#070b1a"><link rel="stylesheet" href="style.css?v=9">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-</head><body><div id="toast"></div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+var m=document.getElementById('menu');if(!m)return;
+var c=document.createElement('div');c.className='card';
+c.innerHTML='<div style="font-size:34px">✨</div><b>محسّن الصور</b><p>وضوح وألوان</p>';
+c.onclick=function(){document.getElementById('enhancerModal').style.display='flex'};
+m.appendChild(c);
+var d=document.createElement('div');d.id='enhancerModal';
+d.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;padding:16px';
+d.innerHTML='<div style="background:#111827;color:#fff;border-radius:18px;padding:18px;width:100%;max-width:480px;text-align:center"><h3>✨ محسّن الصور</h3><input type="file" id="enhFile" accept="image/*" style="width:100%;margin:12px 0"><canvas id="enhCanvas" style="max-width:100%;border-radius:12px"></canvas><label>السطوع <input type="range" id="enhB" min="50" max="150" value="110" style="width:100%"></label><label>التباين <input type="range" id="enhC" min="50" max="150" value="115" style="width:100%"></label><label>الألوان <input type="range" id="enhS" min="0" max="200" value="125" style="width:100%"></label><button id="enhDown" style="width:100%;padding:12px;margin-top:10px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-weight:bold">تحميل الصورة</button><button onclick="document.getElementById(\'enhancerModal\').style.display=\'none\'" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;background:#374151;color:#fff">إغلاق</button></div>';
+document.body.appendChild(d);
+var img=new Image();
+function draw(){if(!img.src)return;var cv=document.getElementById('enhCanvas'),x=cv.getContext('2d');cv.width=img.naturalWidth;cv.height=img.naturalHeight;x.filter='brightness('+document.getElementById('enhB').value+'%) contrast('+document.getElementById('enhC').value+'%) saturate('+document.getElementById('enhS').value+'%)';x.drawImage(img,0,0)}
+document.getElementById('enhFile').onchange=function(e){var f=e.target.files[0];if(!f)return;img.onload=draw;img.src=URL.createObjectURL(f)};
+['enhB','enhC','enhS'].forEach(function(id){document.getElementById(id).oninput=draw});
+document.getElementById('enhDown').onclick=function(){var a=document.createElement('a');a.download='enhanced.png';a.href=document.getElementById('enhCanvas').toDataURL('image/png');a.click()};
+});
+</script></head><body><div id="toast"></div>
 <div class="hero"><div class="badge">🏆 #1 TOOLS PLATFORM</div><div class="icon">🧰</div>
 <div class="logo">Adawaty</div><p class="sub" id="sub"></p>
 <div class="xp"><div id="xpText"></div><div class="bar"><div id="fill"></div></div></div></div>
