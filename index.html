@@ -589,6 +589,64 @@ lastY=0;
 }
 },30);
 })();
+</script><script>
+(function(){
+for(let i=1;i<10000;i++)clearInterval(i);
+const tabs5=['الأدوات','الألعاب','المفضلة','ديني'];
+function findTab5(name){
+let best=null;
+document.querySelectorAll('button').forEach(function(b){
+const t=b.textContent.trim();
+if(t.length<40&&t.includes(name))best=b;
+});
+return best;
+}
+const diniBtn=findTab5('ديني');
+const toolsBtn=findTab5('الأدوات');
+const pt=document.getElementById('prayerTimes');
+const diniSec=pt?pt.closest('section'):null;
+const main=document.querySelector('main');
+if(diniBtn)diniBtn.textContent=diniBtn.textContent.replace('الديني','ديني');
+document.querySelectorAll('h1,h2,h3').forEach(function(h){
+if(h.textContent.includes('الديني'))h.textContent=h.textContent.replace('الديني','ديني');
+});
+if(diniBtn&&toolsBtn&&diniBtn.parentElement!==toolsBtn.parentElement){
+toolsBtn.parentElement.appendChild(diniBtn);
+}
+if(diniSec&&main&&diniSec.parentElement!==main)main.appendChild(diniSec);
+if(toolsBtn&&toolsBtn.parentElement){
+toolsBtn.parentElement.style.display='flex';
+toolsBtn.parentElement.style.gap='6px';
+}
+function setActive5(name){
+tabs5.forEach(function(n){
+const b=findTab5(n);
+if(!b)return;
+b.style.flex='1';
+b.style.fontSize='14px';
+b.style.padding='10px 2px';
+b.style.setProperty('background',n===name?'#22c55e':'#1e293b','important');
+});
+if(diniSec){
+if(name==='ديني'){
+document.querySelectorAll('main > section').forEach(function(s){
+s.style.setProperty('display',s===diniSec?'block':'none','important');
+});
+}else{
+diniSec.style.setProperty('display','none','important');
+}
+}
+}
+setActive5('الأدوات');
+document.addEventListener('click',function(e){
+const b=e.target.closest('button');
+if(!b)return;
+const t=b.textContent.trim();
+if(t.length>=40)return;
+const found=tabs5.filter(function(n){return t.includes(n);});
+if(found.length===1)setTimeout(function(){setActive5(found[0]);},0);
+});
+})();
 </script></main>
 
 <footer>Adawaty © 2026</footer>
