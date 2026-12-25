@@ -821,5 +821,9 @@ window.nwZekrShow=function(type){
   }).join('');
 };
 nwZekrShow(new Date().getHours()<12?'morning':'evening');
+</script><script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
 </script></body>
 </html> 
