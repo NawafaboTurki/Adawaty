@@ -389,6 +389,32 @@ b.addEventListener('click',()=>{subRow.style.display='';});
 });
 }
 })();
+</script><script>
+(function(){
+const diniBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('الديني'));
+const pt=document.getElementById('prayerTimes');
+if(!diniBtn||!pt)return;
+const diniBox=pt.parentElement;
+document.addEventListener('click',function(e){
+const b=e.target.closest('button');
+if(!b)return;
+const t=b.textContent;
+setTimeout(function(){
+if(t.includes('الألعاب')||t.includes('المفضلة')){
+diniBtn.style.setProperty('display','none','important');
+diniBox.style.setProperty('display','none','important');
+diniBtn.classList.remove('active');
+}
+if(t.includes('الأدوات')){
+diniBtn.style.removeProperty('display');
+diniBtn.classList.remove('active');
+}
+if(t.includes('الديني')){
+diniBox.style.removeProperty('display');
+}
+},80);
+},true);
+})();
 </script></section></main>
 
 <footer>Adawaty © 2026</footer>
