@@ -1072,5 +1072,46 @@ document.addEventListener('click',e=>{
   window.scrollTo({top:0,behavior:'smooth'});
 },true);
 })();
-     </script></body>
+     </script<script>
+// إصلاح التنقّل بالأسماء الحقيقية
+(function(){
+const secs={
+ tools:document.getElementById('sec-tools'),
+ games:document.getElementById('sec-games'),
+ favs:document.getElementById('sec-favs')
+};
+// قسم الديني: نلقاه وننقله جنب باقي الأقسام
+let deen=[...document.querySelectorAll('div,section')]
+ .filter(e=>(e.innerText||'').includes('مواقيت الصلاة'))
+ .sort((a,b)=>a.innerText.length-b.innerText.length)[0];
+if(deen){
+  while(deen.parentElement&&deen.parentElement.tagName!='MAIN'&&deen.parentElement!=document.body)
+    deen=deen.parentElement;
+  secs.deen=deen;
+  const main=document.querySelector('main');
+  if(main&&deen.parentElement!=main)main.appendChild(deen);
+}
+window.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  let name=null;
+  if(btn.id=='tab-tools')name='tools';
+  else if(btn.id=='tab-games')name='games';
+  else if(btn.id=='tab-favs')name='favs';
+  else if((btn.innerText||'').includes('الديني'))name='deen';
+  if(!name||!secs[name])return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  Object.entries(secs).forEach(([n,s])=>{if(s)s.style.display=n==name?'block':'none'});
+  const gp=document.getElementById('gamesPanel');
+  if(gp)gp.style.display=name=='games'?'block':'none';
+  const ap=document.getElementById('aiPanel');
+  if(ap)ap.style.display='none';
+  document.querySelectorAll('.tabs button').forEach(b=>{
+    b.classList.remove('on');b.style.background='';b.style.color='';
+  });
+  btn.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+},true);
+})();
+</script></body>
 </html> 
