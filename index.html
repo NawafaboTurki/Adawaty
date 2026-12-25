@@ -539,5 +539,24 @@ nw2SnakeDraw();nw2JumpDraw();
   };
   nw2JumpDraw();
 })();
+</script><script>
+(function(){
+  document.querySelectorAll('[onclick^="nwRps"],[onclick^="nwTab"],[onclick^="nwSnake"],[onclick^="nwJump"]').forEach(e=>{
+    let p=e;
+    for(let i=0;i<3&&p.parentElement;i++)p=p.parentElement;
+    if(!p.closest('#nw2')&&!p.querySelector('#nw2'))p.style.display='none';
+  });
+  window.nw2JumpMove=function(){
+    nw2Vy+=0.7;nw2Y+=nw2Vy;
+    if(nw2Y>=132){nw2Y=132;nw2Vy=0;nw2Air=false}
+    nw2Obs-=6;
+    if(nw2Obs<-24){nw2Obs=340;nw2JumpPts++;document.getElementById('nw2JumpScore').textContent='النقاط: '+nw2JumpPts}
+    if(nw2Obs<100&&nw2Obs>62&&nw2Y>108){
+      clearInterval(nw2JumpTimer);
+      document.getElementById('nw2JumpScore').textContent='اصطدمت! نقاطك: '+nw2JumpPts;
+    }
+    nw2JumpDraw();
+  };
+})();
 </script></body>
 </html> 
