@@ -558,5 +558,161 @@ nw2SnakeDraw();nw2JumpDraw();
     nw2JumpDraw();
   };
 })();
+</script><style>
+#nwDeen{width:100%;margin-top:18px;font-family:system-ui;color:#fff}
+#nwDeen .card{background:linear-gradient(160deg,#064e3b,#172033);border:1px solid #065f46;border-radius:20px;padding:18px;margin-bottom:12px;text-align:center}
+#nwDeen h3{margin:0 0 12px;font-size:19px}
+#nwDeen .txt{font-size:18px;line-height:2}
+#nwDeen .src{color:#6ee7b7;font-size:13px;margin-top:8px}
+#nwDeen .times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#nwDeen .times div{background:#0f172a;border-radius:14px;padding:10px 4px}
+#nwDeen .times b{display:block;color:#6ee7b7;margin-bottom:4px}
+#nwDeen .times .next{outline:2px solid #34d399}
+#nwDeen button{border:0;border-radius:14px;background:#065f46;color:#fff;padding:12px 20px;font-size:15px;cursor:pointer;margin:4px}
+#nwDeen button.on{background:#059669}
+#nwDeen .zekr{background:#0f172a;border-radius:16px;padding:14px;margin:10px 0;text-align:right}
+#nwDeen .zekr p{font-size:16px;line-height:1.9;margin:0 0 10px}
+#nwDeen .zekr button{width:100%}
+#nwDeen .zekr.done{opacity:.45}
+#nwDeen .tasbih{width:150px;height:150px;border-radius:50%!important;font-size:34px!important;background:linear-gradient(135deg,#059669,#065f46)!important}
+#nwDeen *{transition:none!important;animation:none!important}
+</style>
+
+<div id="nwDeen">
+  <div class="card">
+    <h3>🕌 مواقيت الصلاة - الرياض</h3>
+    <div class="times" id="nwPrayerTimes">جارٍ التحميل...</div>
+    <p class="src" id="nwNextPrayer"></p>
+  </div>
+
+  <div class="card">
+    <h3>📖 آية اليوم</h3>
+    <div class="txt" id="nwAyah"></div>
+    <div class="src" id="nwAyahSrc"></div>
+  </div>
+
+  <div class="card">
+    <h3>🌿 حديث اليوم</h3>
+    <div class="txt" id="nwHadith"></div>
+    <div class="src" id="nwHadithSrc"></div>
+  </div>
+
+  <div class="card">
+    <h3>🤲 الأذكار</h3>
+    <button id="nwZekrMorningBtn" class="on" onclick="nwZekrShow('morning')">أذكار الصباح</button>
+    <button id="nwZekrEveningBtn" onclick="nwZekrShow('evening')">أذكار المساء</button>
+    <div id="nwZekrList"></div>
+    <p class="src">المصدر: حصن المسلم</p>
+  </div>
+
+  <div class="card">
+    <h3>📿 السبحة</h3>
+    <div class="txt" id="nwTasbihText">سبحان الله</div>
+    <button class="tasbih" id="nwTasbihCount" onclick="nwTasbihTap()">0</button><br>
+    <button onclick="nwTasbihNext()">الذكر اللي بعده ⏭️</button>
+    <button onclick="nwTasbihReset()">تصفير</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const deen=document.getElementById('nwDeen');
+  const games=document.getElementById('nw2');
+  if(games&&games.parentElement)games.parentElement.insertBefore(deen,games);
+
+  const ayat=[
+    ['﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا * إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾','سورة الشرح، الآيتان 5-6'],
+    ['﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾','سورة طه، الآية 114'],
+    ['﴿إِنَّ اللَّهَ مَعَ الصَّابِرِينَ﴾','سورة البقرة، الآية 153'],
+    ['﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا * وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾','سورة الطلاق، الآيتان 2-3'],
+    ['﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾','سورة الرعد، الآية 28'],
+    ['﴿وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ﴾','سورة غافر، الآية 60'],
+    ['﴿إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ﴾','سورة الحجرات، الآية 10']
+  ];
+  const ahadith=[
+    ['قال رسول الله ﷺ: «إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى»','متفق عليه'],
+    ['قال رسول الله ﷺ: «الطُّهور شطر الإيمان، والحمد لله تملأ الميزان»','رواه مسلم'],
+    ['قال رسول الله ﷺ: «خيركم من تعلّم القرآن وعلّمه»','رواه البخاري'],
+    ['قال رسول الله ﷺ: «من غدا إلى المسجد أو راح، أعدّ الله له في الجنة نُزُلًا كلما غدا أو راح»','متفق عليه'],
+    ['قال رسول الله ﷺ: «الكلمة الطيبة صدقة»','متفق عليه'],
+    ['قال رسول الله ﷺ: «لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه»','متفق عليه'],
+    ['قال رسول الله ﷺ: «من صلّى البردين دخل الجنة»','متفق عليه']
+  ];
+  const day=Math.floor(Date.now()/86400000);
+  const a=ayat[day%ayat.length],h=ahadith[day%ahadith.length];
+  document.getElementById('nwAyah').textContent=a[0];
+  document.getElementById('nwAyahSrc').textContent=a[1];
+  document.getElementById('nwHadith').textContent=h[0];
+  document.getElementById('nwHadithSrc').textContent=h[1];
+
+  fetch('https://api.aladhan.com/v1/timingsByCity?city=Riyadh&country=Saudi%20Arabia&method=4')
+  .then(r=>r.json()).then(d=>{
+    const t=d.data.timings;
+    const list=[['الفجر',t.Fajr],['الشروق',t.Sunrise],['الظهر',t.Dhuhr],['العصر',t.Asr],['المغرب',t.Maghrib],['العشاء',t.Isha]];
+    const now=new Date();
+    let next=null;
+    list.forEach(x=>{
+      const p=x[1].split(':'),dt=new Date();dt.setHours(+p[0],+p[1],0,0);
+      if(dt>now&&!next)next=[x[0],dt];
+    });
+    document.getElementById('nwPrayerTimes').innerHTML=list.map(x=>
+      '<div class="'+(next&&next[0]===x[0]?'next':'')+'"><b>'+x[0]+'</b>'+x[1]+'</div>').join('');
+    function tick(){
+      if(!next){document.getElementById('nwNextPrayer').textContent='انتهت صلوات اليوم، الفجر بكرة بإذن الله';return}
+      let s=Math.floor((next[1]-new Date())/1000);
+      const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+      document.getElementById('nwNextPrayer').textContent='الصلاة الجاية: '+next[0]+' بعد '+hh+' ساعة و'+mm+' دقيقة و'+ss+' ثانية';
+    }
+    tick();setInterval(tick,1000);
+  }).catch(()=>{
+    document.getElementById('nwPrayerTimes').textContent='تعذّر تحميل المواقيت، تأكد من النت';
+  });
+})();
+
+const nwAdhkar=[
+  ['اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',1],
+  ['قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',3],
+  ['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ * وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',3],
+  ['قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ',3],
+  ['اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت',1],
+  ['رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا',3],
+  ['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],
+  ['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم',7],
+  ['سبحان الله وبحمده',100]
+];
+function nwZekrShow(type){
+  document.getElementById('nwZekrMorningBtn').classList.toggle('on',type==='morning');
+  document.getElementById('nwZekrEveningBtn').classList.toggle('on',type==='evening');
+  document.getElementById('nwZekrList').innerHTML=nwAdhkar.map((z,i)=>
+    '<div class="zekr" id="nwZekr'+i+'"><p>'+z[0]+'</p>'+
+    '<button onclick="nwZekrTap('+i+','+z[1]+')">المتبقي: <span id="nwZekrLeft'+i+'">'+z[1]+'</span></button></div>').join('');
+}
+function nwZekrTap(i){
+  const el=document.getElementById('nwZekrLeft'+i);
+  let left=+el.textContent;
+  if(left>0)left--;
+  el.textContent=left;
+  if(left===0)document.getElementById('nwZekr'+i).classList.add('done');
+  if(navigator.vibrate)navigator.vibrate(20);
+}
+nwZekrShow(new Date().getHours()<12?'morning':'evening');
+
+const nwTasbihList=['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صلِّ وسلم على نبينا محمد'];
+let nwTasbihIdx=0,nwTasbihNum=0;
+function nwTasbihTap(){
+  nwTasbihNum++;
+  document.getElementById('nwTasbihCount').textContent=nwTasbihNum;
+  if(navigator.vibrate)navigator.vibrate(20);
+}
+function nwTasbihNext(){
+  nwTasbihIdx=(nwTasbihIdx+1)%nwTasbihList.length;
+  nwTasbihNum=0;
+  document.getElementById('nwTasbihText').textContent=nwTasbihList[nwTasbihIdx];
+  document.getElementById('nwTasbihCount').textContent=0;
+}
+function nwTasbihReset(){
+  nwTasbihNum=0;
+  document.getElementById('nwTasbihCount').textContent=0;
+}
 </script></body>
 </html> 
