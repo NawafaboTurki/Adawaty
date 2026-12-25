@@ -417,23 +417,23 @@ diniBox.style.removeProperty('display');
 })();
 </script><script>
 (function(){
+let currentTab='tools';
 let diniOpen=false;
 document.addEventListener('click',function(e){
 const b=e.target.closest('button');
 if(!b)return;
 const t=b.textContent;
 if(t.includes('الديني'))diniOpen=true;
-if(t.includes('الألعاب')||t.includes('المفضلة')||t.includes('الأدوات'))diniOpen=false;
+if(t.includes('الألعاب')){currentTab='games';diniOpen=false;}
+if(t.includes('المفضلة')){currentTab='fav';diniOpen=false;}
+if(t.includes('الأدوات')){currentTab='tools';diniOpen=false;}
 },true);
 setInterval(function(){
-const btns=[...document.querySelectorAll('button')];
-const diniBtn=btns.find(b=>b.textContent.includes('الديني'));
-const toolsBtn=btns.find(b=>b.textContent.includes('الأدوات'));
+const diniBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('الديني'));
 const pt=document.getElementById('prayerTimes');
 if(!diniBtn||!pt)return;
 const diniSection=pt.closest('section')||pt.parentElement;
-const inTools=toolsBtn&&toolsBtn.classList.contains('active');
-if(!inTools){
+if(currentTab!=='tools'){
 diniBtn.style.setProperty('display','none','important');
 diniSection.style.setProperty('display','none','important');
 return;
