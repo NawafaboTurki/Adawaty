@@ -250,5 +250,53 @@ function nwJumpMove(){
   c.font='34px serif';c.fillText('🏃',35,nwY+28);
   c.fillText('🌵',nwObsX,160);
 }
+</script><script>
+(function(){
+  const style = document.createElement('style');
+  style.textContent = '#nwGames button{width:auto!important;min-height:0!important} #nwGames canvas{width:100%!important;height:auto!important}';
+  document.head.appendChild(style);
+
+  window.nwTab = function(name){
+    ['rps','snake','jump'].forEach(function(n){
+      document.getElementById('nw-'+n).style.setProperty('display', n===name ? 'block' : 'none', 'important');
+    });
+    document.querySelectorAll('#nwGames button[onclick^="nwTab"]').forEach(function(b){
+      b.style.setProperty('background', b.getAttribute('onclick').includes(name) ? '#7c3aed' : '#1e293b', 'important');
+      b.style.setProperty('flex', '1', 'important');
+    });
+  };
+
+  function nwMove(){
+    const btn = document.getElementById('nwGamesBtn');
+    if(btn) btn.remove();
+
+    const games = document.getElementById('nwGames');
+    const title = [...document.querySelectorAll('*')].find(e =>
+      e.children.length === 0 && e.textContent.includes('إكس أو ضد الذكاء'));
+    if(!games || !title) return false;
+
+    let box = title;
+    while(box.parentElement && !box.parentElement.textContent.includes('سرعة رد الفعل')){
+      box = box.parentElement;
+    }
+    box.parentElement.appendChild(games);
+
+    games.style.setProperty('display','block','important');
+    games.style.setProperty('position','static','important');
+    games.style.setProperty('background','transparent','important');
+    games.style.setProperty('padding','0','important');
+    games.style.setProperty('overflow','visible','important');
+
+    const closeBtn = games.querySelector('button[onclick="nwClose()"]');
+    if(closeBtn) closeBtn.style.setProperty('display','none','important');
+
+    nwTab('rps');
+    return true;
+  }
+
+  if(!nwMove()){
+    const timer = setInterval(function(){ if(nwMove()) clearInterval(timer); }, 500);
+  }
+})();
 </script></body>
 </html> 
