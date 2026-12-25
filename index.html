@@ -685,6 +685,28 @@ card.style.setProperty('font-size','17px','important');
 prayerCards();
 new MutationObserver(prayerCards).observe(document.body,{childList:true,subtree:true});
 })();
+</script><script>
+(function(){
+function moveDini(){
+let diniBtn=null,toolsBtn=null;
+document.querySelectorAll('button').forEach(function(b){
+const t=b.textContent.trim();
+if(t.length<40&&t.includes('ديني'))diniBtn=b;
+if(t.length<40&&t.includes('الأدوات'))toolsBtn=b;
+});
+if(!diniBtn||!toolsBtn)return;
+if(diniBtn.textContent.includes('الديني')){
+diniBtn.textContent=diniBtn.textContent.replace('الديني','ديني');
+}
+if(diniBtn.parentElement!==toolsBtn.parentElement){
+toolsBtn.parentElement.appendChild(diniBtn);
+}
+diniBtn.style.setProperty('display','inline-block','important');
+diniBtn.style.setProperty('visibility','visible','important');
+}
+moveDini();
+new MutationObserver(moveDini).observe(document.body,{childList:true,subtree:true});
+})();
 </script></main>
 
 <footer>Adawaty © 2026</footer>
