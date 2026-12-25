@@ -138,5 +138,117 @@ window.fetch = async (url, options = {}) => {
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="app.js?v=35"></script>
-</body>
+<button id="nwGamesBtn" onclick="nwOpen()" style="position:fixed;bottom:18px;left:18px;z-index:9999;width:58px;height:58px;border:0;border-radius:50%;background:#7c3aed;color:#fff;font-size:27px;box-shadow:0 6px 20px rgba(0,0,0,.4)">🎮</button>
+
+<div id="nwGames" style="display:none;position:fixed;inset:0;z-index:10000;background:#0f172a;color:#fff;overflow-y:auto;padding:16px;font-family:system-ui">
+  <div style="max-width:430px;margin:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🎮 الألعاب</h2>
+      <button onclick="nwClose()" style="border:0;border-radius:12px;padding:10px 16px;background:#334155;color:#fff;font-size:16px">إغلاق ✕</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin:12px 0">
+      <button onclick="nwTab('rps')" style="flex:1;padding:12px;border:0;border-radius:12px;background:#7c3aed;color:#fff">✊ حجرة ورقة مقص</button>
+      <button onclick="nwTab('snake')" style="flex:1;padding:12px;border:0;border-radius:12px;background:#1e293b;color:#fff">🐍 الثعبان</button>
+      <button onclick="nwTab('jump')" style="flex:1;padding:12px;border:0;border-radius:12px;background:#1e293b;color:#fff">🏃 القفز</button>
+    </div>
+
+    <section id="nw-rps" style="background:#1e293b;border-radius:18px;padding:20px;text-align:center">
+      <div id="nwRpsResult" style="font-size:22px;min-height:70px;line-height:1.7">اختر واحد 👇</div>
+      <div style="display:flex;gap:10px;justify-content:center;font-size:48px">
+        <button onclick="nwRps(0)" style="border:0;border-radius:16px;padding:14px;background:#0f172a">✊</button>
+        <button onclick="nwRps(1)" style="border:0;border-radius:16px;padding:14px;background:#0f172a">✋</button>
+        <button onclick="nwRps(2)" style="border:0;border-radius:16px;padding:14px;background:#0f172a">✌️</button>
+      </div>
+      <p id="nwRpsScore">أنت 0 - 0 الكمبيوتر</p>
+    </section>
+
+    <section id="nw-snake" style="display:none;background:#1e293b;border-radius:18px;padding:16px;text-align:center">
+      <p id="nwSnakeScore">النقاط: 0</p>
+      <canvas id="nwSnakeCanvas" width="300" height="300" style="background:#0f172a;border-radius:14px;max-width:100%"></canvas>
+      <div style="margin-top:12px">
+        <button onclick="nwDir(0,-1)" style="padding:12px 20px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-size:20px">⬆️</button><br>
+        <button onclick="nwDir(1,0)" style="padding:12px 20px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-size:20px;margin:6px">➡️</button>
+        <button onclick="nwDir(0,1)" style="padding:12px 20px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-size:20px;margin:6px">⬇️</button>
+        <button onclick="nwDir(-1,0)" style="padding:12px 20px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-size:20px;margin:6px">⬅️</button>
+      </div>
+      <button onclick="nwSnakeStart()" style="margin-top:10px;padding:12px 24px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px">ابدأ اللعب</button>
+    </section>
+
+    <section id="nw-jump" style="display:none;background:#1e293b;border-radius:18px;padding:16px;text-align:center">
+      <p id="nwJumpScore">النقاط: 0</p>
+      <canvas id="nwJumpCanvas" width="340" height="180" onclick="nwJump()" style="background:#0f172a;border-radius:14px;max-width:100%"></canvas>
+      <br>
+      <button onclick="nwJumpStart()" style="margin-top:12px;padding:12px 24px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px">ابدأ</button>
+      <button onclick="nwJump()" style="margin-top:12px;padding:12px 24px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-size:16px">اقفز ⬆️</button>
+      <p style="color:#94a3b8">اضغط اقفز أو اضغط على الشاشة عشان تتخطى العقبات</p>
+    </section>
+  </div>
+</div>
+
+<script>
+function nwOpen(){document.getElementById('nwGames').style.display='block'}
+function nwClose(){document.getElementById('nwGames').style.display='none';clearInterval(nwSnakeTimer);clearInterval(nwJumpTimer)}
+function nwTab(name){['rps','snake','jump'].forEach(n=>document.getElementById('nw-'+n).style.display=n===name?'block':'none')}
+
+let nwMe=0,nwPc=0;
+function nwRps(me){
+  const icons=['✊','✋','✌️'],names=['حجرة','ورقة','مقص'];
+  const pc=Math.floor(Math.random()*3);
+  let text='أنت '+icons[me]+' '+names[me]+'<br>الكمبيوتر '+icons[pc]+' '+names[pc]+'<br>';
+  if(me===pc)text+='تعادل 🤝';
+  else if((me===0&&pc===2)||(me===1&&pc===0)||(me===2&&pc===1)){text+='فزت 🎉';nwMe++}
+  else{text+='خسرت 😅';nwPc++}
+  document.getElementById('nwRpsResult').innerHTML=text;
+  document.getElementById('nwRpsScore').textContent='أنت '+nwMe+' - '+nwPc+' الكمبيوتر';
+}
+
+let nwSnake=[],nwFood={},nwDx=1,nwDy=0,nwSnakeTimer=null,nwSnakePoints=0;
+function nwDir(x,y){if(nwDx!==-x||nwDy!==-y){nwDx=x;nwDy=y}}
+function nwSnakeStart(){
+  nwSnake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];nwDx=1;nwDy=0;nwSnakePoints=0;
+  nwFood={x:12,y:7};clearInterval(nwSnakeTimer);
+  nwSnakeTimer=setInterval(nwSnakeMove,160);nwSnakeDraw();
+}
+function nwSnakeMove(){
+  const head={x:nwSnake[0].x+nwDx,y:nwSnake[0].y+nwDy};
+  if(head.x<0||head.y<0||head.x>=15||head.y>=15||nwSnake.some(s=>s.x===head.x&&s.y===head.y)){
+    clearInterval(nwSnakeTimer);alert('انتهت اللعبة! نقاطك: '+nwSnakePoints);return;
+  }
+  nwSnake.unshift(head);
+  if(head.x===nwFood.x&&head.y===nwFood.y){
+    nwSnakePoints++;nwFood={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)};
+  }else nwSnake.pop();
+  document.getElementById('nwSnakeScore').textContent='النقاط: '+nwSnakePoints;
+  nwSnakeDraw();
+}
+function nwSnakeDraw(){
+  const c=document.getElementById('nwSnakeCanvas').getContext('2d');
+  c.fillStyle='#0f172a';c.fillRect(0,0,300,300);
+  c.fillStyle='#ef4444';c.fillRect(nwFood.x*20+3,nwFood.y*20+3,14,14);
+  nwSnake.forEach((s,i)=>{c.fillStyle=i===0?'#a78bfa':'#22c55e';c.fillRect(s.x*20+1,s.y*20+1,18,18)});
+}
+
+let nwY=130,nwVy=0,nwObsX=340,nwJumpTimer=null,nwJumpPoints=0,nwJumping=false;
+function nwJumpStart(){
+  nwY=130;nwVy=0;nwObsX=340;nwJumpPoints=0;nwJumping=false;
+  clearInterval(nwJumpTimer);nwJumpTimer=setInterval(nwJumpMove,30);
+}
+function nwJump(){if(!nwJumping){nwVy=-11;nwJumping=true}}
+function nwJumpMove(){
+  nwVy+=0.7;nwY+=nwVy;
+  if(nwY>=130){nwY=130;nwVy=0;nwJumping=false}
+  nwObsX-=6;
+  if(nwObsX<-20){nwObsX=340;nwJumpPoints++}
+  if(nwObsX<65&&nwObsX>25&&nwY>105){
+    clearInterval(nwJumpTimer);alert('اصطدمت بالعقبة! نقاطك: '+nwJumpPoints);
+  }
+  document.getElementById('nwJumpScore').textContent='النقاط: '+nwJumpPoints;
+  const c=document.getElementById('nwJumpCanvas').getContext('2d');
+  c.fillStyle='#0f172a';c.fillRect(0,0,340,180);
+  c.fillStyle='#334155';c.fillRect(0,160,340,20);
+  c.font='34px serif';c.fillText('🏃',35,nwY+28);
+  c.fillText('🌵',nwObsX,160);
+}
+</script></body>
 </html> 
