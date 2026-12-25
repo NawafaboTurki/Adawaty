@@ -568,6 +568,27 @@ diniSec.style.setProperty('display','none','important');
 }
 },50);
 })();
+</script><script>
+(function(){
+let lastY=0;
+let lastTabClick=0;
+document.addEventListener('click',function(e){
+const t=e.target.textContent.trim();
+if(t.length<40&&(t.includes('الأدوات')||t.includes('الألعاب')||t.includes('المفضلة')||t.includes('ديني'))){
+lastTabClick=Date.now();
+lastY=0;
+}
+},true);
+window.addEventListener('scroll',function(){
+if(window.scrollY>0)lastY=window.scrollY;
+},{passive:true});
+setInterval(function(){
+if(window.scrollY===0&&lastY>400&&Date.now()-lastTabClick>800){
+window.scrollTo(0,lastY);
+lastY=0;
+}
+},30);
+})();
 </script></main>
 
 <footer>Adawaty © 2026</footer>
