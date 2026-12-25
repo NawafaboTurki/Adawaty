@@ -825,5 +825,24 @@ nwZekrShow(new Date().getHours()<12?'morning':'evening');
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js');
 }
+</script><style>
+.ai-fix{white-space:nowrap!important;text-align:center!important;font-size:14px!important}
+html.light-fix .colorful-btn{filter:saturate(.68) brightness(1.14) contrast(.95)}
+</style>
+<script>
+function fixAll(){
+  document.querySelectorAll('button,div,a').forEach(el=>{
+    const t=el.innerText||'';
+    const childHas=[...el.children].some(c=>(c.innerText||'').includes('ذكاء'));
+    if(t.includes('ذكاء')&&t.includes('اصطناعي')&&!childHas&&!el.classList.contains('ai-fix')){
+      el.classList.add('ai-fix');
+      el.innerHTML='🤖 ذكاء اصطناعي';
+    }
+    if(getComputedStyle(el).backgroundImage.includes('gradient')) el.classList.add('colorful-btn');
+  });
+  const c=getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+  if(c) document.documentElement.classList.toggle('light-fix', (+c[0]*299 + +c[1]*587 + +c[2]*114)/1000 > 150);
+}
+fixAll(); setInterval(fixAll,600);
 </script></body>
 </html> 
