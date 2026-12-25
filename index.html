@@ -298,5 +298,31 @@ function nwJumpMove(){
     const timer = setInterval(function(){ if(nwMove()) clearInterval(timer); }, 500);
   }
 })();
+</script><script>
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+    #nwGames{width:100%!important;margin-top:18px!important}
+    #nwGames > div{max-width:100%!important}
+    #nwGames h2{display:none!important}
+    #nwGames button[onclick^="nwTab"]{
+      font-size:14px!important;
+      padding:12px 4px!important;
+      border-radius:14px!important;
+      line-height:1.4!important;
+      min-height:52px!important;
+    }
+    #nw-rps,#nw-snake,#nw-jump{
+      border-radius:18px!important;
+      padding:16px!important;
+      margin-top:4px!important;
+    }
+    #nwRpsResult{font-size:19px!important;min-height:58px!important}
+  `;
+  document.head.appendChild(style);
+
+  const rpsBtn = document.querySelector('#nwGames button[onclick="nwTab(\'rps\')"]');
+  if(rpsBtn) rpsBtn.innerHTML = '✊ حجرة<br>ورقة مقص';
+})();
 </script></body>
 </html> 
