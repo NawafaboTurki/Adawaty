@@ -7,6 +7,7 @@ const CUR={"🇸🇦 SAR":1,"🇺🇸 USD":3.75,"🇪🇺 EUR":4.05,"🇬🇧 GB
 const opts=s=>Object.keys(CUR).map(c=>`<option ${c==s?"selected":""}>${c}</option>`).join("");
 const one=(p,f)=>`<input id="a" type="number" placeholder="${p}"><button onclick="${f}">${t("احسب","Calculate")}</button><div class="res" id="o"></div>`;
 const two=(p,q,f)=>`<input id="a" type="number" placeholder="${p}"><input id="b" type="number" placeholder="${q}"><button onclick="${f}">${t("احسب","Calculate")}</button><div class="res" id="o"></div>`;
+const slider=(id,label,min,max,val)=>`<p style="margin:12px 0 4px">${label} <b id="${id}V">${val}</b></p><input type="range" id="${id}" min="${min}" max="${max}" value="${val}" style="width:100%" oninput="enhDraw()">`;
 const T={
 calc:["🧮 الحاسبة","🧮 Calculator",()=>`<input id="calcIn" readonly placeholder="0"><div class="res" id="o"></div><div class="keys">${["C","(",")","/","7","8","9","*","4","5","6","-","1","2","3","+","0",".","⌫","="].map(x=>`<button onclick="key('${x}')">${x}</button>`).join("")}</div>`],
 percent:["٪ النسبة","٪ Percent",()=>two("200","15%","calc2('percent')")],
@@ -26,7 +27,7 @@ hijri:["📅 هجري / ميلادي","📅 Hijri Date",()=>`<input id="a" type=
 reverse:["🔁 عكس النص","🔁 Reverse Text",()=>`<textarea id="a" rows="3"></textarea><button onclick="reverseText()">${t("اعكس","Reverse")}</button><div class="res" id="o"></div>`],
 color:["🎨 لون عشوائي","🎨 Random Color",()=>`<div id="colorBox"></div><button onclick="color()">${t("لون جديد","New Color")}</button><div class="res" id="o"></div>`],
 currency:["💱 العملات","💱 Currencies",()=>`<input id="a" type="number" placeholder="${t("المبلغ","Amount")}"><select id="from">${opts("🇺🇸 USD")}</select><select id="to">${opts("🇸🇦 SAR")}</select><button onclick="convertCur()">${t("حوّل 💱","Convert 💱")}</button><div class="res" id="o"></div>`],
-enhance:["✨ محسّن الصور","✨ Image Enhancer",()=>`<label style="display:block;padding:16px;border:2px dashed #888;border-radius:12px;text-align:center;cursor:pointer">📷 ${t("اختر صورة","Choose Image")}<input type="file" accept="image/*" hidden onchange="enhLoad(event)"></label><canvas id="enhCanvas" style="width:100%;border-radius:12px;margin-top:12px;display:none"></canvas><div id="enhBox" style="display:none"><p>${t("السطوع","Brightness")}</p><input type="range" id="enhB" min="50" max="150" value="100" style="width:100%" oninput="enhDraw()"><p>${t("التباين","Contrast")}</p><input type="range" id="enhC" min="50" max="150" value="100" style="width:100%" oninput="enhDraw()"><p>${t("تشبع الألوان","Saturation")}</p><input type="range" id="enhS" min="0" max="200" value="100" style="width:100%" oninput="enhDraw()"><button onclick="enhAuto()">${t("✨ تحسين تلقائي","✨ Auto Enhance")}</button><button class="gray" onclick="enhReset()">${t("↩️ إعادة تعيين","↩️ Reset")}</button><button onclick="enhSave()">${t("⬇️ تحميل الصورة","⬇️ Download")}</button></div>`]};
+enhance:["✨ محسّن الصور","✨ Image Enhancer",()=>`<label style="display:block;padding:22px;border:2px dashed #888;border-radius:16px;text-align:center;cursor:pointer;font-size:18px">📷 ${t("اختر صورة من جهازك","Choose an image")}<input type="file" accept="image/*" style="display:none !important" onchange="enhLoad(event)"></label><canvas id="enhCanvas" style="width:100%;border-radius:14px;margin-top:14px;display:none"></canvas><div id="enhBox" style="display:none !important"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px"><button class="gray" onclick="enhPreset('auto')">✨ ${t("تلقائي","Auto")}</button><button class="gray" onclick="enhPreset('vivid')">🌈 ${t("حيوي","Vivid")}</button><button class="gray" onclick="enhPreset('warm')">🌅 ${t("دافئ","Warm")}</button><button class="gray" onclick="enhPreset('cool')">❄️ ${t("بارد","Cool")}</button><button class="gray" onclick="enhPreset('bw')">⚫ ${t("أبيض وأسود","B&W")}</button><button class="gray" onclick="enhPreset('old')">📜 ${t("قديم","Vintage")}</button></div>${slider("enhB",t("☀️ السطوع","☀️ Brightness"),50,150,100)}${slider("enhC",t("◐ التباين","◐ Contrast"),50,150,100)}${slider("enhS",t("🎨 تشبع الألوان","🎨 Saturation"),0,220,100)}${slider("enhH",t("🌡️ حرارة اللون","🌡️ Hue"),-60,60,0)}${slider("enhBlur",t("💨 الضبابية","💨 Blur"),0,10,0)}${slider("enhGray",t("⚫ الأبيض والأسود","⚫ Grayscale"),0,100,0)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="gray" onclick="enhRotate()">🔄 ${t("تدوير","Rotate")}</button><button class="gray" onclick="enhFlip()">🪞 ${t("قلب أفقي","Flip")}</button><button class="gray" onpointerdown="enhBefore(1)" onpointerup="enhBefore(0)" onpointerleave="enhBefore(0)">👀 ${t("اضغط لمشاهدة الأصلية","Hold for original")}</button><button class="gray" onclick="enhReset()">↩️ ${t("إعادة تعيين","Reset")}</button></div><button onclick="enhSave('png')">⬇️ ${t("تحميل PNG","Download PNG")}</button><button onclick="enhSave('jpg')">⬇️ ${t("تحميل JPG","Download JPG")}</button></div>`]};
 const ids=Object.keys(T);favs=favs.filter(i=>ids.includes(i));const nm=id=>lang=="ar"?T[id][0]:T[id][1];
 function party(n){if(window.confetti)confetti({particleCount:n,spread:100})}
 function showXP(){$("xpText").textContent=t("⭐ المستوى ","⭐ Level ")+(Math.floor(xp/100)+1)+" · "+xp+t(" نقطة"," points");$("fill").style.width=xp%100+"%"}
@@ -79,12 +80,19 @@ function salary(){let s=+$("a").value;$("o").innerHTML=t("باليوم: ","Per d
 function hijri(){let d=new Date($("a").value);$("o").textContent=isNaN(d)?t("اختر التاريخ","Pick a date"):new Intl.DateTimeFormat(lang=="ar"?"ar-SA-u-ca-islamic":"en-u-ca-islamic",{dateStyle:"full"}).format(d)}
 function reverseText(){$("o").textContent=[...$("a").value].reverse().join("")}
 function color(){let c="#"+(Math.random()*16777215|0).toString(16).padStart(6,"0").toUpperCase();$("colorBox").style.background=c;$("o").textContent=c}
-let enhImg=new Image();
-function enhLoad(e){let f=e.target.files[0];if(!f)return;enhImg.onload=()=>{let c=$("enhCanvas");c.width=enhImg.naturalWidth;c.height=enhImg.naturalHeight;c.style.display="block";$("enhBox").style.display="block";enhDraw()};enhImg.src=URL.createObjectURL(f)}
-function enhDraw(){let c=$("enhCanvas");if(!c||!enhImg.src)return;let x=c.getContext("2d");x.filter=`brightness(${$("enhB").value}%) contrast(${$("enhC").value}%) saturate(${$("enhS").value}%)`;x.drawImage(enhImg,0,0,c.width,c.height)}
-function enhAuto(){$("enhB").value=108;$("enhC").value=115;$("enhS").value=125;enhDraw();addXP(5)}
-function enhReset(){$("enhB").value=100;$("enhC").value=100;$("enhS").value=100;enhDraw()}
-function enhSave(){let a=document.createElement("a");a.download="adawaty-enhanced.png";a.href=$("enhCanvas").toDataURL("image/png");a.click();party(70)}
+let enhImg=new Image(),enhRot=0,enhFlipX=1,enhOrig=0,enhSepia=0;
+function enhLoad(e){let f=e.target.files[0];if(!f)return;enhRot=0;enhFlipX=1;enhSepia=0;enhImg.onload=()=>{let c=$("enhCanvas");c.style.display="block";$("enhBox").style.setProperty("display","block","important");enhDraw()};enhImg.src=URL.createObjectURL(f)}
+function enhDraw(){let c=$("enhCanvas");if(!c||!enhImg.naturalWidth)return;["enhB","enhC","enhS","enhH","enhBlur","enhGray"].forEach(id=>$(id+"V").textContent=$(id).value);
+let w=enhImg.naturalWidth,h=enhImg.naturalHeight,swap=enhRot%180!=0;c.width=swap?h:w;c.height=swap?w:h;let x=c.getContext("2d");
+x.filter=enhOrig?"none":`brightness(${$("enhB").value}%) contrast(${$("enhC").value}%) saturate(${$("enhS").value}%) hue-rotate(${$("enhH").value}deg) blur(${$("enhBlur").value}px) grayscale(${$("enhGray").value}%) sepia(${enhSepia}%)`;
+x.translate(c.width/2,c.height/2);x.rotate(enhRot*Math.PI/180);x.scale(enhFlipX,1);x.drawImage(enhImg,-w/2,-h/2,w,h)}
+function enhSet(b,c,s,h,g,sep){$("enhB").value=b;$("enhC").value=c;$("enhS").value=s;$("enhH").value=h;$("enhBlur").value=0;$("enhGray").value=g;enhSepia=sep;enhDraw()}
+function enhPreset(p){({auto:()=>[108,115,125,0,0,0],vivid:()=>[105,120,180,0,0,0],warm:()=>[108,110,135,-18,0,25],cool:()=>[104,112,120,18,0,0],bw:()=>[105,125,100,0,100,0],old:()=>[102,95,70,0,20,65]})[p]&&enhSet(...({auto:[108,115,125,0,0,0],vivid:[105,120,180,0,0,0],warm:[108,110,135,-18,0,25],cool:[104,112,120,18,0,0],bw:[105,125,100,0,100,0],old:[102,95,70,0,20,65]})[p]);addXP(5)}
+function enhRotate(){enhRot=(enhRot+90)%360;enhDraw()}
+function enhFlip(){enhFlipX*=-1;enhDraw()}
+function enhBefore(v){enhOrig=v;enhDraw()}
+function enhReset(){enhRot=0;enhFlipX=1;enhSet(100,100,100,0,0,0)}
+function enhSave(type){let a=document.createElement("a");a.download="adawaty-enhanced."+type;a.href=$("enhCanvas").toDataURL(type=="jpg"?"image/jpeg":"image/png",.92);a.click();party(70)}
 let xo=Array(9).fill(""),xoLock=false,xoDone=false,score={x:0,o:0,d:0};
 const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function winner(b){for(let l of lines)if(b[l[0]]&&b[l[0]]==b[l[1]]&&b[l[1]]==b[l[2]])return b[l[0]];return b.includes("")?"":"draw"}
@@ -118,5 +126,5 @@ function flipMem(i){if(memLock||mem[i].matched||memOpen.includes(i))return;memOp
 if(memOpen.length==2){memMoves++;let[a,b]=memOpen;
 if(mem[a].e==mem[b].e){mem[a].matched=mem[b].matched=true;memOpen=[];if(mem.every(x=>x.matched)){memDone=true;party(200);addXP(30)}drawMem()}
 else{memLock=true;drawMem();setTimeout(()=>{memOpen=[];memLock=false;drawMem()},700)}}}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=9');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=10');
 resetMem();applyLang();
