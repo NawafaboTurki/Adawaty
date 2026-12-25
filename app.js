@@ -25,7 +25,8 @@ salary:["💼 حساب الراتب","💼 Salary",()=>one(t("الراتب","Sal
 hijri:["📅 هجري / ميلادي","📅 Hijri Date",()=>`<input id="a" type="date"><button onclick="hijri()">${t("حوّل","Convert")}</button><div class="res" id="o"></div>`],
 reverse:["🔁 عكس النص","🔁 Reverse Text",()=>`<textarea id="a" rows="3"></textarea><button onclick="reverseText()">${t("اعكس","Reverse")}</button><div class="res" id="o"></div>`],
 color:["🎨 لون عشوائي","🎨 Random Color",()=>`<div id="colorBox"></div><button onclick="color()">${t("لون جديد","New Color")}</button><div class="res" id="o"></div>`],
-currency:["💱 العملات","💱 Currencies",()=>`<input id="a" type="number" placeholder="${t("المبلغ","Amount")}"><select id="from">${opts("🇺🇸 USD")}</select><select id="to">${opts("🇸🇦 SAR")}</select><button onclick="convertCur()">${t("حوّل 💱","Convert 💱")}</button><div class="res" id="o"></div>`]};
+currency:["💱 العملات","💱 Currencies",()=>`<input id="a" type="number" placeholder="${t("المبلغ","Amount")}"><select id="from">${opts("🇺🇸 USD")}</select><select id="to">${opts("🇸🇦 SAR")}</select><button onclick="convertCur()">${t("حوّل 💱","Convert 💱")}</button><div class="res" id="o"></div>`],
+enhance:["✨ محسّن الصور","✨ Image Enhancer",()=>`<label style="display:block;padding:16px;border:2px dashed #888;border-radius:12px;text-align:center;cursor:pointer">📷 ${t("اختر صورة","Choose Image")}<input type="file" accept="image/*" hidden onchange="enhLoad(event)"></label><canvas id="enhCanvas" style="width:100%;border-radius:12px;margin-top:12px;display:none"></canvas><div id="enhBox" style="display:none"><p>${t("السطوع","Brightness")}</p><input type="range" id="enhB" min="50" max="150" value="100" style="width:100%" oninput="enhDraw()"><p>${t("التباين","Contrast")}</p><input type="range" id="enhC" min="50" max="150" value="100" style="width:100%" oninput="enhDraw()"><p>${t("تشبع الألوان","Saturation")}</p><input type="range" id="enhS" min="0" max="200" value="100" style="width:100%" oninput="enhDraw()"><button onclick="enhAuto()">${t("✨ تحسين تلقائي","✨ Auto Enhance")}</button><button class="gray" onclick="enhReset()">${t("↩️ إعادة تعيين","↩️ Reset")}</button><button onclick="enhSave()">${t("⬇️ تحميل الصورة","⬇️ Download")}</button></div>`]};
 const ids=Object.keys(T);favs=favs.filter(i=>ids.includes(i));const nm=id=>lang=="ar"?T[id][0]:T[id][1];
 function party(n){if(window.confetti)confetti({particleCount:n,spread:100})}
 function showXP(){$("xpText").textContent=t("⭐ المستوى ","⭐ Level ")+(Math.floor(xp/100)+1)+" · "+xp+t(" نقطة"," points");$("fill").style.width=xp%100+"%"}
@@ -78,6 +79,12 @@ function salary(){let s=+$("a").value;$("o").innerHTML=t("باليوم: ","Per d
 function hijri(){let d=new Date($("a").value);$("o").textContent=isNaN(d)?t("اختر التاريخ","Pick a date"):new Intl.DateTimeFormat(lang=="ar"?"ar-SA-u-ca-islamic":"en-u-ca-islamic",{dateStyle:"full"}).format(d)}
 function reverseText(){$("o").textContent=[...$("a").value].reverse().join("")}
 function color(){let c="#"+(Math.random()*16777215|0).toString(16).padStart(6,"0").toUpperCase();$("colorBox").style.background=c;$("o").textContent=c}
+let enhImg=new Image();
+function enhLoad(e){let f=e.target.files[0];if(!f)return;enhImg.onload=()=>{let c=$("enhCanvas");c.width=enhImg.naturalWidth;c.height=enhImg.naturalHeight;c.style.display="block";$("enhBox").style.display="block";enhDraw()};enhImg.src=URL.createObjectURL(f)}
+function enhDraw(){let c=$("enhCanvas");if(!c||!enhImg.src)return;let x=c.getContext("2d");x.filter=`brightness(${$("enhB").value}%) contrast(${$("enhC").value}%) saturate(${$("enhS").value}%)`;x.drawImage(enhImg,0,0,c.width,c.height)}
+function enhAuto(){$("enhB").value=108;$("enhC").value=115;$("enhS").value=125;enhDraw();addXP(5)}
+function enhReset(){$("enhB").value=100;$("enhC").value=100;$("enhS").value=100;enhDraw()}
+function enhSave(){let a=document.createElement("a");a.download="adawaty-enhanced.png";a.href=$("enhCanvas").toDataURL("image/png");a.click();party(70)}
 let xo=Array(9).fill(""),xoLock=false,xoDone=false,score={x:0,o:0,d:0};
 const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function winner(b){for(let l of lines)if(b[l[0]]&&b[l[0]]==b[l[1]]&&b[l[1]]==b[l[2]])return b[l[0]];return b.includes("")?"":"draw"}
@@ -111,5 +118,5 @@ function flipMem(i){if(memLock||mem[i].matched||memOpen.includes(i))return;memOp
 if(memOpen.length==2){memMoves++;let[a,b]=memOpen;
 if(mem[a].e==mem[b].e){mem[a].matched=mem[b].matched=true;memOpen=[];if(mem.every(x=>x.matched)){memDone=true;party(200);addXP(30)}drawMem()}
 else{memLock=true;drawMem();setTimeout(()=>{memOpen=[];memLock=false;drawMem()},700)}}}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=8');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=9');
 resetMem();applyLang();
