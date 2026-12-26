@@ -101,7 +101,7 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <button id="tab-tools" class="on" onclick="switchSection('tools')">الأدوات</button>
 <button id="tab-games" onclick="switchSection('games')">الألعاب</button>
 <button id="tab-favs" onclick="switchSection('favs')">المفضلة</button>
-<button id="tab-deen" onclick="switchSection('deen')">🕌 الديني</button>
+<button id="tab-deen" onclick="switchSection('deen')">🕌 ديني</button>
 <button id="tab-ai" onclick="switchSection('ai')">🤖 الذكاء</button>
 </nav>
 
@@ -262,7 +262,7 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 
 <script>
 /* اللغة: نكشفها من زر الأدوات اللي يبدله app.js */
@@ -277,7 +277,7 @@ function setText(id,ar,en){
 function applyExtraLang(){
   const en=isEn();
   setText('shareBtn','📤 مشاركة','📤 Share');
-  setText('tab-deen','🕌 الديني','🕌 Deen');
+  setText('tab-deen','🕌 ديني','🕌 Deen');
   setText('tab-ai','🤖 الذكاء','🤖 AI');
   setText('extraGamesTitle','ألعاب إضافية','Extra Games');
   setText('sub-snake','🐍 الثعبان','🐍 Snake');
