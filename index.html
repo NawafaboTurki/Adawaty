@@ -845,6 +845,33 @@ el=prev;
 hideOld();
 document.addEventListener('click',()=>{setTimeout(hideOld,500);setTimeout(hideOld,1100);});
 })();
+</script><script>
+(function(){
+function removeOld(){
+const grid=document.querySelector('.prayer-grid');
+if(!grid)return;
+const cands=[...document.querySelectorAll('div,section')].filter(e=>
+!e.classList.contains('prayer-grid')&&
+!e.classList.contains('prayer-card')&&
+!e.contains(grid)&&
+e.textContent.includes('الفجر')&&
+e.textContent.includes('العشاء')&&
+!e.textContent.includes('أذكار')&&
+!e.textContent.includes('باقي على')&&
+e.textContent.trim().length<150
+);
+if(!cands.length)return;
+let el=cands.sort((a,b)=>b.offsetHeight-a.offsetHeight)[0];
+while(el.parentElement&&
+el.parentElement.textContent.trim()===el.textContent.trim()&&
+!el.parentElement.contains(grid)){
+el=el.parentElement;
+}
+el.remove();
+}
+removeOld();
+document.addEventListener('click',()=>{setTimeout(removeOld,600);setTimeout(removeOld,1200);});
+})();
 </script></main>
 
 <footer>Adawaty © 2026</footer>
