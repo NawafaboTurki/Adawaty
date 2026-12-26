@@ -8,7 +8,6 @@
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
 <style>
-/* ===== الألوان والأساس ===== */
 :root{--bg:#0f172a;--surface:#1e293b;--surface-2:#334155;--text:#fff;--accent:#22c55e;--border:#475569}
 body.light{--bg:#f1f5f9;--surface:#fff;--surface-2:#e2e8f0;--text:#0f172a;--border:#cbd5e1}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
@@ -18,7 +17,7 @@ h1{margin:0;font-size:42px}
 #sub{opacity:.85;margin:8px 0 16px}
 .top{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .top button{width:auto;padding:10px 18px}
-button{width:100%;border:0;border-radius:14px;padding:14px;margin:6px 0;background:var(--accent);color:#fff;font-size:17px;font-weight:700;cursor:pointer;transition:transform .12s ease,opacity .2s ease}
+button{width:100%;border:0;border-radius:14px;padding:14px;margin:6px 0;background:var(--accent);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.55;cursor:not-allowed}
 .gray{background:#475569}
@@ -29,8 +28,6 @@ footer{text-align:center;opacity:.7;padding:24px}
 #toast{position:fixed;bottom:24px;inset-inline:0;margin:auto;width:fit-content;background:#f59e0b;color:#000;font-weight:800;padding:10px 22px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:999}
 #toast.show{opacity:1}
 .pill-btn{width:auto!important;margin:0!important;padding:7px 12px!important;font-size:13px!important}
-
-/* ===== التبويبات والأدوات ===== */
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
 .tabs button{background:var(--surface);color:var(--text);margin:0;padding:12px 6px;font-size:15px}
 .tabs button.on{background:var(--accent);color:#fff}
@@ -48,8 +45,6 @@ footer{text-align:center;opacity:.7;padding:24px}
 #colorBox{height:120px;border-radius:16px;margin:10px 0}
 .bar{height:12px;background:var(--surface-2);border-radius:99px;overflow:hidden}
 #fill{height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:.4s}
-
-/* ===== الألعاب ===== */
 #xoBoard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:auto}
 #xoBoard button{height:96px;font-size:42px;background:var(--surface-2);color:var(--text);margin:0}
 #memBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:auto}
@@ -62,8 +57,6 @@ footer{text-align:center;opacity:.7;padding:24px}
 .subtabs button.on{background:#7c3aed}
 .pad button{width:58px;height:52px;margin:4px;background:#334155;color:#fff;font-size:20px}
 canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-action:none}
-
-/* ===== الديني ===== */
 .deen-card{background:linear-gradient(160deg,#064e3b,#172033);border:1px solid #065f46;color:#fff}
 .prayer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .prayer-card{background:#0b2e1f;border:1px solid #1f7a4d;border-radius:14px;padding:12px 6px;text-align:center}
@@ -74,8 +67,6 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 .dhikr-card.done{opacity:.5}
 .dhikr-left{display:inline-block;background:#14532d;color:#4ade80;padding:2px 12px;border-radius:99px;font-size:14px;margin-top:8px}
 .tasbih-btn{width:146px;height:146px;border-radius:50%;font-size:26px;display:block;margin:14px auto;background:linear-gradient(135deg,#059669,#22c55e)}
-
-/* ===== الذكاء والصور ===== */
 .msg{margin:8px 0;padding:12px 14px;border-radius:14px;max-width:88%;width:fit-content;line-height:1.75;white-space:pre-wrap}
 .msg-me{background:#6a5cff;color:#fff;margin-inline-start:auto}
 .msg-ai{background:rgba(148,163,184,.2)}
@@ -89,7 +80,6 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 </style>
 </head>
 <body>
-
 <header>
 <h1>🧰 Adawaty</h1>
 <p id="sub"></p>
@@ -105,7 +95,7 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <div class="bar"><div id="fill"></div></div>
 </div>
 
-<nav class="tabs" aria-label="الأقسام الرئيسية">
+<nav class="tabs">
 <button id="tab-tools" class="on" onclick="switchSection('tools')">الأدوات</button>
 <button id="tab-games" onclick="switchSection('games')">الألعاب</button>
 <button id="tab-favs" onclick="switchSection('favs')">المفضلة</button>
@@ -231,7 +221,7 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 </div>
 <div class="ai-controls">
 <label><input type="checkbox" id="webSearchToggle" checked> بحث تلقائي في ويكيبيديا</label>
-<select id="aiStyle" style="width:auto;margin:0;padding:8px 12px;font-size:14px">
+<select id="aiAnswerStyle" style="width:auto;margin:0;padding:8px 12px;font-size:14px">
 <option value="balanced">شرح واضح ومتوازن</option>
 <option value="short">مختصر جداً</option>
 <option value="deep">تحليل وخطوات مفصلة</option>
@@ -248,7 +238,6 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <button id="aiSend" style="width:auto;margin:0;padding:0 20px">إرسال</button>
 </div>
 </div>
-
 <div class="card">
 <h3>🎨 استوديو توليد الصور</h3>
 <input id="imgInput" placeholder="اكتب فكرة الصورة (عربي أو إنجليزي)...">
@@ -290,7 +279,7 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <script src="app.js?v=35"></script>
 
 <script>
-/* ================= التنقل بين الأقسام ================= */
+/* التنقل بين الأقسام */
 const SECTIONS=['tools','games','favs','deen','ai'];
 function switchSection(name){
   if(!SECTIONS.includes(name))return;
@@ -306,11 +295,11 @@ function switchSection(name){
 window.showDeen=()=>switchSection('deen');
 const appTab=window.tab;
 window.tab=function(name){
-try{  if(typeof appTab==='function')appTab(name);} catch(e) {} 
+  if(typeof appTab==='function')appTab(name);
   switchSection(name);
 };
 
-/* ================= القسم الديني ================= */
+/* القسم الديني */
 function riyadhSecondsOfDay(){
   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date());
   const get=t=>Number(parts.find(p=>p.type===t)?.value||0);
@@ -413,7 +402,7 @@ function tapTasbih(){
 function resetTasbih(){tasbihCount=0;document.getElementById('tasbihCount').textContent=0;document.getElementById('tasbihGoal').textContent='';}
 function setTasbihPhrase(p){document.getElementById('tasbihText').textContent=p;resetTasbih();}
 
-/* ================= الألعاب الإضافية ================= */
+/* الألعاب الإضافية */
 let snakeTimer=null,jumpRaf=null;
 function openMiniGame(name){
   ['rps','snake','jump'].forEach(g=>{
@@ -497,9 +486,9 @@ function drawJump(){
 }
 document.getElementById('jumpCanvas').addEventListener('pointerdown',jumpAction);
 
-/* ================= المساعد الذكي ================= */
+/* المساعد الذكي */
 const AI_MEM_KEY='adawaty_ai_history_v1';
-const aiMsgs=document.getElementById('aiMsgs');
+const aiBox=document.getElementById('aiMsgs');
 let aiHistory=[];
 try{
   aiHistory=JSON.parse(localStorage.getItem(AI_MEM_KEY)||'[]');
@@ -525,18 +514,18 @@ function addAiMsg(text,me,sources=[]){
     });
     d.appendChild(box);
   }
-  aiMsgs.appendChild(d);
-  aiMsgs.scrollTop=aiMsgs.scrollHeight;
+  aiBox.appendChild(d);
+  aiBox.scrollTop=aiBox.scrollHeight;
   return d;
 }
 function renderSavedHistory(){
-  aiMsgs.innerHTML='';
+  aiBox.innerHTML='';
   aiHistory.slice(-12).forEach(m=>addAiMsg(m.content,m.role==='user',m.sources||[]));
 }
 function clearAiMemory(){
   aiHistory=[];
   localStorage.removeItem(AI_MEM_KEY);
-  aiMsgs.innerHTML='';
+  aiBox.innerHTML='';
 }
 function quickAsk(text){
   document.getElementById('aiInput').value=text;
@@ -581,7 +570,7 @@ async function askAI(){
     answer=mathAns;
   }else{
     const useSearch=document.getElementById('webSearchToggle').checked;
-    const style=document.getElementById('aiStyle').value;
+    const style=document.getElementById('aiAnswerStyle').value;
     sources=useSearch?await searchSources(q,aiController.signal):[];
     const styleText=style==='short'?'أجب باختصار شديد، سطرين أو ثلاثة.'
       :style==='deep'?'أجب بتفصيل منظم بخطوات ونقاط.'
@@ -625,7 +614,7 @@ document.getElementById('aiSend').onclick=askAI;
 document.getElementById('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')askAI();});
 renderSavedHistory();
 
-/* ================= توليد الصور ================= */
+/* توليد الصور */
 let imgCooldownTimer=null;
 function startImgCooldown(seconds=10){
   const btn=document.getElementById('imgBtn');
@@ -682,4 +671,4 @@ if('serviceWorker' in navigator){
 }
 </script>
 </body>
-</html>
+</html>      
