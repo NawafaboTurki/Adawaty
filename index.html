@@ -856,23 +856,5 @@ if('serviceWorker' in navigator){
 </style>
 <script>
 setTimeout(function(){var i=document.getElementById('intro');i.classList.add('hide');setTimeout(function(){i.remove()},550)},1500);
-</script><script>
-let bar=document.createElement('div');
-bar.style.cssText='position:fixed;bottom:15px;left:15px;right:15px;display:flex;gap:10px;z-index:99999';
-bar.innerHTML='<button id="galBtn" style="flex:1;padding:16px;font-size:18px;border-radius:14px;border:0;background:#7c3aed;color:#fff">🖼️ من الصور</button><button id="camBtn" style="flex:1;padding:16px;font-size:18px;border-radius:14px;border:0;background:#111827;color:#fff">📷 تصوير</button>';
-document.body.appendChild(bar);
-function pick(cam){
-  let inp=document.querySelector('input[type=file]');
-  if(!inp){
-    let els=[...document.querySelectorAll('*')].filter(e=>e.children.length==0&&e.innerText&&e.innerText.includes('اختر صورة'));
-    if(els[0])els[0].click();
-    setTimeout(()=>pick(cam),300);return;
-  }
-  if(cam)inp.setAttribute('capture','environment');
-  else inp.removeAttribute('capture');
-  inp.click();
-}
-document.getElementById('galBtn').onclick=()=>pick(false);
-document.getElementById('camBtn').onclick=()=>pick(true);
 </script></body>
 </html>
