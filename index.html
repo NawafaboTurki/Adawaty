@@ -859,7 +859,27 @@ removeOld();
 document.addEventListener('click',()=>{setTimeout(removeOld,600);setTimeout(removeOld,1200);});
 })();
 </script>
-</main>
+<style>
+.deeni-fixed{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+.deeni-parent{display:block!important;visibility:visible!important;opacity:1!important}
+</style>
+<script>
+(function(){
+function tag(){
+document.querySelectorAll('button').forEach(b=>{
+const t=b.textContent.trim();
+if(t.includes('ديني')&&t.length<12){
+if(!b.classList.contains('deeni-fixed'))b.classList.add('deeni-fixed');
+const p=b.parentElement;
+if(p&&p.children.length===1&&!p.classList.contains('deeni-parent'))p.classList.add('deeni-parent');
+}
+});
+}
+tag();
+new MutationObserver(tag).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+setInterval(tag,300);
+})();
+</script></main>
 
 <footer>Adawaty © 2026</footer>
 <div id="toast"></div>
