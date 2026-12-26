@@ -88,7 +88,7 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <div class="top">
 <button class="gray" id="themeBtn" onclick="toggleTheme()">☀️</button>
 <button class="gray" id="langBtn" onclick="toggleLang()">🌐 EN / عربي</button>
-<button class="gray" onclick="share()">📤 مشاركة</button>
+<button class="gray" id="shareBtn" onclick="share()">📤 مشاركة</button>
 </div>
 </header>
 
@@ -137,22 +137,12 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <button id="memNew" onclick="resetMem()">إعادة</button>
 </div>
 <div class="card">
-<h2>ألعاب إضافية</h2>
+<h2 id="extraGamesTitle">ألعاب إضافية</h2>
 <div class="subtabs">
-<button id="sub-rps" class="on" onclick="openMiniGame('rps')">✊ حجرة ورقة مقص</button>
-<button id="sub-snake" onclick="openMiniGame('snake')">🐍 الثعبان</button>
+<button id="sub-snake" class="on" onclick="openMiniGame('snake')">🐍 الثعبان</button>
 <button id="sub-jump" onclick="openMiniGame('jump')">🦖 القفز</button>
 </div>
-<div id="mini-rps" style="text-align:center">
-<div id="rpsResult" style="font-size:20px;min-height:60px">اختر واحد 👇</div>
-<div style="display:flex;gap:10px;justify-content:center">
-<button style="width:76px;font-size:32px" onclick="playRps(0)">✊</button>
-<button style="width:76px;font-size:32px" onclick="playRps(1)">✋</button>
-<button style="width:76px;font-size:32px" onclick="playRps(2)">✌️</button>
-</div>
-<p id="rpsScore">أنت 0 - 0 الكمبيوتر</p>
-</div>
-<div id="mini-snake" style="display:none;text-align:center">
+<div id="mini-snake" style="text-align:center">
 <p id="snakeScore">اضغط ابدأ اللعب</p>
 <canvas id="snakeCanvas" width="300" height="300"></canvas>
 <div class="pad">
@@ -161,7 +151,7 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <button onclick="setSnakeDir(0,1)">⬇️</button>
 <button onclick="setSnakeDir(-1,0)">⬅️</button>
 </div>
-<button onclick="startSnake()">▶ ابدأ اللعب</button>
+<button id="startSnakeBtn" onclick="startSnake()">▶ ابدأ اللعب</button>
 </div>
 <div id="mini-jump" style="display:none;text-align:center">
 <p id="jumpScore">النقاط: 0 | 🏆 الأعلى: <span id="jumpBest">0</span></p>
@@ -178,45 +168,45 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 
 <section id="sec-deen" style="display:none">
 <div class="card deen-card">
-<h3>🕌 مواقيت الصلاة - الرياض</h3>
+<h3 id="prayerTitle">🕌 مواقيت الصلاة - الرياض</h3>
 <div id="prayerTimes" class="prayer-grid">جاري التحميل...</div>
 <div id="nextPrayer" style="text-align:center;font-weight:800;margin-top:10px"></div>
 </div>
 <div class="card deen-card">
-<h3>📖 آية اليوم</h3>
+<h3 id="ayahTitle">📖 آية اليوم</h3>
 <div id="ayahText" style="font-size:19px;line-height:2;text-align:center"></div>
 <div id="ayahSrc" style="opacity:.8;text-align:center;margin-top:6px"></div>
 </div>
 <div class="card deen-card">
-<h3>🌿 حديث اليوم</h3>
+<h3 id="hadithTitle">🌿 حديث اليوم</h3>
 <div id="hadithText" style="font-size:18px;line-height:1.95;text-align:center"></div>
 <div id="hadithSrc" style="opacity:.8;text-align:center;margin-top:6px"></div>
 </div>
 <div class="card deen-card">
-<h3>🤲 الأذكار</h3>
+<h3 id="adhkarTitle">🤲 الأذكار</h3>
 <button id="adhkarToggle" onclick="toggleAdhkar()">🌙 عرض أذكار المساء</button>
 <div id="adhkarList"></div>
 </div>
 <div class="card deen-card" style="text-align:center">
-<h3>📿 السبحة</h3>
+<h3 id="tasbihTitle">📿 السبحة</h3>
 <div id="tasbihText" style="font-size:26px;font-weight:700">سبحان الله</div>
 <div class="tasbih-ring" id="tasbihRing">
 <div class="tasbih-circle" id="tasbihCount" onclick="tapTasbih()">0</div>
 </div>
 <div id="tasbihGoal" style="margin:8px 0;font-weight:700"></div>
-<button onclick="nextTasbihPhrase()">🔄 الذكر التالي</button>
-<button class="gray" onclick="resetTasbih()">تصفير العداد</button>
+<button id="nextPhraseBtn" onclick="nextTasbihPhrase()">🔄 الذكر التالي</button>
+<button class="gray" id="resetTasbihBtn" onclick="resetTasbih()">تصفير العداد</button>
 </div>
 </section>
 
 <section id="sec-ai" style="display:none">
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-<h2 style="margin:0">🤖 مساعد أدواتي الذكي</h2>
-<button class="gray pill-btn" onclick="clearAiMemory()">مسح الذاكرة</button>
+<h2 id="aiTitle" style="margin:0">🤖 مساعد أدواتي الذكي</h2>
+<button class="gray pill-btn" id="clearMemBtn" onclick="clearAiMemory()">مسح الذاكرة</button>
 </div>
 <div class="ai-controls">
-<label><input type="checkbox" id="webSearchToggle" checked> بحث تلقائي في ويكيبيديا</label>
+<label><input type="checkbox" id="webSearchToggle" checked> <span id="webSearchLabel">بحث تلقائي في ويكيبيديا</span></label>
 <select id="aiAnswerStyle" style="width:auto;margin:0;padding:8px 12px;font-size:14px">
 <option value="balanced">شرح واضح ومتوازن</option>
 <option value="short">مختصر جداً</option>
@@ -224,9 +214,9 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 </select>
 </div>
 <div class="ai-controls">
-<button class="gray pill-btn" onclick="quickAsk('لخّص لي خطوات بناء تطبيق ويب ناجح')">💡 خطة تطبيق</button>
-<button class="gray pill-btn" onclick="quickAsk('ما هي الرياض؟')">🔎 بحث: الرياض</button>
-<button class="gray pill-btn" onclick="quickAsk('احسب 25% من 480')">🧮 حساب سريع</button>
+<button class="gray pill-btn" id="quick1" onclick="quickAsk(isEn()?'Summarize the steps to build a successful web app':'لخّص لي خطوات بناء تطبيق ويب ناجح')">💡 خطة تطبيق</button>
+<button class="gray pill-btn" id="quick2" onclick="quickAsk(isEn()?'What is Riyadh?':'ما هي الرياض؟')">🔎 بحث: الرياض</button>
+<button class="gray pill-btn" id="quick3" onclick="quickAsk(isEn()?'Calculate 25% of 480':'احسب 25% من 480')">🧮 حساب سريع</button>
 </div>
 <div id="aiMsgs" style="min-height:180px;max-height:380px;overflow-y:auto;padding:10px;border-radius:14px;background:rgba(15,23,42,.35);margin-top:10px"></div>
 <div style="display:flex;gap:8px;margin-top:10px">
@@ -235,7 +225,7 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 </div>
 </div>
 <div class="card">
-<h3>🎨 استوديو توليد الصور</h3>
+<h3 id="imgTitle">🎨 استوديو توليد الصور</h3>
 <input id="imgInput" placeholder="اكتب فكرة الصورة بالتفصيل (عربي أو إنجليزي)...">
 <div class="img-grid">
 <select id="imgStyle">
@@ -259,8 +249,8 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <div id="imgPreviewBox" style="display:none;margin-top:10px;text-align:center">
 <img id="genImg" style="width:100%;border-radius:16px" alt="Generated image">
 <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">
-<button class="gray pill-btn" onclick="downloadGeneratedImage()">⬇️ حفظ الصورة</button>
-<button class="gray pill-btn" onclick="document.getElementById('imgBtn').click()">🔄 إعادة توليد</button>
+<button class="gray pill-btn" id="saveImgBtn" onclick="downloadGeneratedImage()">⬇️ حفظ الصورة</button>
+<button class="gray pill-btn" id="regenImgBtn" onclick="document.getElementById('imgBtn').click()">🔄 إعادة توليد</button>
 </div>
 </div>
 </div>
@@ -275,6 +265,82 @@ canvas{background:#0b1220;border-radius:16px;max-width:100%;height:auto;touch-ac
 <script src="app.js?v=35"></script>
 
 <script>
+/* اللغة: نكشفها من زر الأدوات اللي يبدله app.js */
+function isEn(){
+  const t=document.getElementById('tab-tools');
+  return !!t&&/Tools/i.test(t.textContent);
+}
+function setText(id,ar,en){
+  const el=document.getElementById(id);
+  if(el)el.textContent=isEn()?en:ar;
+}
+function applyExtraLang(){
+  const en=isEn();
+  setText('shareBtn','📤 مشاركة','📤 Share');
+  setText('tab-deen','🕌 الديني','🕌 Deen');
+  setText('tab-ai','🤖 الذكاء','🤖 AI');
+  setText('extraGamesTitle','ألعاب إضافية','Extra Games');
+  setText('sub-snake','🐍 الثعبان','🐍 Snake');
+  setText('sub-jump','🦖 القفز','🦖 Jump');
+  setText('startSnakeBtn','▶ ابدأ اللعب','▶ Start');
+  const ss=document.getElementById('snakeScore');
+  if(ss&&/اضغط|Press/.test(ss.textContent))ss.textContent=en?'Press Start':'اضغط ابدأ اللعب';
+  const jb=document.getElementById('jumpBtn');
+  if(jb)jb.textContent=jOver?(en?'🔄 Play Again':'🔄 إعادة اللعب'):(en?'⬆️ Jump / Double Jump':'⬆️ اقفز / قفزة مزدوجة');
+  const js=document.getElementById('jumpScore');
+  if(js)js.innerHTML=jumpScoreText();
+  setText('prayerTitle','🕌 مواقيت الصلاة - الرياض','🕌 Prayer Times - Riyadh');
+  setText('ayahTitle','📖 آية اليوم','📖 Verse of the Day');
+  setText('hadithTitle','🌿 حديث اليوم','🌿 Hadith of the Day');
+  setText('adhkarTitle','🤲 الأذكار','🤲 Adhkar');
+  setText('tasbihTitle','📿 السبحة','📿 Tasbih');
+  setText('nextPhraseBtn','🔄 الذكر التالي','🔄 Next Dhikr');
+  setText('resetTasbihBtn','تصفير العداد','Reset Counter');
+  if(window.__deenLoaded){
+    renderDaily();
+    const lefts=[...document.querySelectorAll('.dhikr-card')].map(c=>Number(c.dataset.left));
+    renderAdhkar(adhkarType);
+    document.querySelectorAll('.dhikr-card').forEach((c,i)=>{
+      if(lefts[i]===undefined)return;
+      c.dataset.left=lefts[i];
+      c.querySelector('.dhikr-left').textContent=lefts[i]===0?(en?'Done ✓':'تم ✓'):(en?'Left: ':'المتبقي: ')+lefts[i];
+      c.classList.toggle('done',lefts[i]===0);
+    });
+  }
+  const tt=document.getElementById('tasbihText');
+  if(tt)tt.textContent=TASBIH_PHRASES[tasbihIndex][en?1:0];
+  updateTasbihGoal();
+  setText('aiTitle','🤖 مساعد أدواتي الذكي','🤖 Adawaty AI Assistant');
+  setText('clearMemBtn','مسح الذاكرة','Clear Memory');
+  setText('webSearchLabel','بحث تلقائي في ويكيبيديا','Auto Wikipedia Search');
+  setText('quick1','💡 خطة تطبيق','💡 App Plan');
+  setText('quick2','🔎 بحث: الرياض','🔎 Search: Riyadh');
+  setText('quick3','🧮 حساب سريع','🧮 Quick Math');
+  setText('aiSend','إرسال','Send');
+  setText('imgTitle','🎨 استوديو توليد الصور','🎨 Image Studio');
+  setText('imgBtn','ولّد الصورة','Generate Image');
+  setText('saveImgBtn','⬇️ حفظ الصورة','⬇️ Save Image');
+  setText('regenImgBtn','🔄 إعادة توليد','🔄 Regenerate');
+  const ai=document.getElementById('aiInput');
+  if(ai)ai.placeholder=en?'Ask, calculate, or search...':'اسأل، احسب، أو اطلب بحثاً...';
+  const ii=document.getElementById('imgInput');
+  if(ii)ii.placeholder=en?'Describe the image in detail...':'اكتب فكرة الصورة بالتفصيل (عربي أو إنجليزي)...';
+  const styleOpts=document.querySelectorAll('#aiAnswerStyle option');
+  const styleTexts=en?['Clear & Balanced','Very Short','Detailed Steps']:['شرح واضح ومتوازن','مختصر جداً','تحليل وخطوات مفصلة'];
+  styleOpts.forEach((o,i)=>{if(styleTexts[i])o.textContent=styleTexts[i];});
+  const imgOpts=document.querySelectorAll('#imgStyle option');
+  const imgTexts=en?['Cinematic Realistic','Digital Art','Minimalist','3D Render','Anime']:['واقعي سينمائي','فن رقمي حديث','تصميم مبسط','ثلاثي الأبعاد 3D','أنمي'];
+  imgOpts.forEach((o,i)=>{if(imgTexts[i])o.textContent=imgTexts[i];});
+  const sizeOpts=document.querySelectorAll('#imgSize option');
+  const sizeTexts=en?['Square (1024×1024)','Wide (16:9)','Tall (9:16)']:['مربع (1024×1024)','أفقي (16:9)','عمودي (9:16)'];
+  sizeOpts.forEach((o,i)=>{if(sizeTexts[i])o.textContent=sizeTexts[i];});
+}
+const appToggleLang=window.toggleLang;
+window.toggleLang=function(){
+  if(typeof appToggleLang==='function')appToggleLang();
+  applyExtraLang();
+};
+
 /* التنقل بين الأقسام */
 const SECTIONS=['tools','games','favs','deen','ai'];
 function switchSection(name){
@@ -301,93 +367,105 @@ function riyadhSecondsOfDay(){
   const get=t=>Number(parts.find(p=>p.type===t)?.value||0);
   return get('hour')*3600+get('minute')*60+get('second');
 }
+const AYAHs=[
+  ['﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا * إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾','سورة الشرح، 5-6','"Indeed, with hardship comes ease. Indeed, with hardship comes ease."','Surah Ash-Sharh, 5-6'],
+  ['﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾','سورة طه، 114','"And say: My Lord, increase me in knowledge."','Surah Ta-Ha, 114'],
+  ['﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾','سورة الرعد، 28','"Verily, in the remembrance of Allah do hearts find rest."','Surah Ar-Ra\'d, 28']
+];
+const HADITHS=[
+  ['قال رسول الله ﷺ: «إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى»','متفق عليه','The Prophet ﷺ said: "Actions are but by intentions, and every person shall have only that which he intended."','Agreed upon'],
+  ['قال رسول الله ﷺ: «الطُّهور شطر الإيمان، والحمد لله تملأ الميزان»','رواه مسلم','The Prophet ﷺ said: "Purity is half of faith, and Alhamdulillah fills the scale."','Narrated by Muslim'],
+  ['قال رسول الله ﷺ: «خيركم من تعلّم القرآن وعلّمه»','رواه البخاري','The Prophet ﷺ said: "The best among you are those who learn the Quran and teach it."','Narrated by Al-Bukhari']
+];
+function renderDaily(){
+  const day=Math.floor(Date.now()/86400000);
+  const a=AYAHs[day%AYAHs.length],h=HADITHS[day%HADITHS.length];
+  const en=isEn();
+  document.getElementById('ayahText').textContent=en?a[2]:a[0];
+  document.getElementById('ayahSrc').textContent=en?a[3]:a[1];
+  document.getElementById('hadithText').textContent=en?h[2]:h[0];
+  document.getElementById('hadithSrc').textContent=en?h[3]:h[1];
+}
 let prayerTimerId=null;
 function loadDeen(){
   window.__deenLoaded=true;
-  const ayahs=[
-    ['﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا * إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾','سورة الشرح، 5-6'],
-    ['﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾','سورة طه، 114'],
-    ['﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾','سورة الرعد، 28']
-  ];
-  const hadiths=[
-    ['قال رسول الله ﷺ: «إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى»','متفق عليه'],
-    ['قال رسول الله ﷺ: «الطُّهور شطر الإيمان، والحمد لله تملأ الميزان»','رواه مسلم'],
-    ['قال رسول الله ﷺ: «خيركم من تعلّم القرآن وعلّمه»','رواه البخاري']
-  ];
-  const day=Math.floor(Date.now()/86400000);
-  const a=ayahs[day%ayahs.length],h=hadiths[day%hadiths.length];
-  document.getElementById('ayahText').textContent=a[0];
-  document.getElementById('ayahSrc').textContent=a[1];
-  document.getElementById('hadithText').textContent=h[0];
-  document.getElementById('hadithSrc').textContent=h[1];
+  renderDaily();
   renderAdhkar('morning');
+  const pt=document.getElementById('prayerTimes');
+  if(pt)pt.textContent=isEn()?'Loading...':'جاري التحميل...';
   fetch('https://api.aladhan.com/v1/timingsByCity?city=Riyadh&country=SA&method=4')
     .then(r=>{if(!r.ok)throw new Error('bad');return r.json();})
     .then(d=>{
       const t=d.data.timings;
-      const list=[['الفجر',t.Fajr],['الشروق',t.Sunrise],['الظهر',t.Dhuhr],['العصر',t.Asr],['المغرب',t.Maghrib],['العشاء',t.Isha]]
+      const list=[['fajr',t.Fajr],['sunrise',t.Sunrise],['dhuhr',t.Dhuhr],['asr',t.Asr],['maghrib',t.Maghrib],['isha',t.Isha]]
         .map(([n,time])=>[n,String(time).slice(0,5)]);
-      const countable=list.filter(([n])=>n!=='الشروق').map(([name,time])=>{
+      const countable=list.filter(([n])=>n!=='sunrise').map(([name,time])=>{
         const [hr,mn]=time.split(':').map(Number);
         return{name,time,secs:hr*3600+mn*60};
       });
       function update(){
+        const names=isEn()
+          ?{fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'}
+          :{fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
         const now=riyadhSecondsOfDay();
         let target=countable.find(p=>p.secs>now);
         const diff=target?target.secs-now:(86400-now)+countable[0].secs;
         if(!target)target=countable[0];
         document.getElementById('prayerTimes').innerHTML=list.map(([name,time])=>
-          `<div class="prayer-card ${name===target.name?'next':''}"><div class="prayer-name">${name}</div><div class="prayer-time">${time}</div></div>`
+          `<div class="prayer-card ${name===target.name?'next':''}"><div class="prayer-name">${names[name]}</div><div class="prayer-time">${time}</div></div>`
         ).join('');
         const hh=String(Math.floor(diff/3600)).padStart(2,'0');
         const mm=String(Math.floor((diff%3600)/60)).padStart(2,'0');
         const ss=String(diff%60).padStart(2,'0');
-        document.getElementById('nextPrayer').textContent=`🕌 باقي على ${target.name}: ${hh}:${mm}:${ss}`;
+        document.getElementById('nextPrayer').textContent=isEn()
+          ?`🕌 ${names[target.name]} in: ${hh}:${mm}:${ss}`
+          :`🕌 باقي على ${names[target.name]}: ${hh}:${mm}:${ss}`;
       }
       update();
       if(prayerTimerId)clearInterval(prayerTimerId);
       prayerTimerId=setInterval(update,1000);
     })
-    .catch(()=>{document.getElementById('prayerTimes').textContent='تعذر تحميل المواقيت';});
+    .catch(()=>{document.getElementById('prayerTimes').textContent=isEn()?'Failed to load prayer times':'تعذر تحميل المواقيت';});
 }
-const IKHLAS='قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ';
-const FALAQ='قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ * وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ';
-const NAS='قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ';
+const IKHLAS=['قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ','Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent.'];
+const FALAQ=['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ * وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ','Say: I seek refuge in the Lord of daybreak, from the evil of that which He created, and from the evil of darkness when it settles, and from the evil of the blowers in knots, and from the evil of an envier when he envies.'];
+const NAS=['قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ','Say: I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer, who whispers into the chests of mankind, from among the jinn and mankind.'];
 const ADHKAR={
   morning:[
-    ['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1],
-    ['اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور',1],
-    ['اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً',1],
-    [IKHLAS,3],[FALAQ,3],[NAS,3],
-    ['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],
-    ['أعوذ بكلمات الله التامات من شر ما خلق',3],
-    ['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً',3],
-    ['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم',7],
-    ['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',10],
-    ['سبحان الله وبحمده',100],
-    ['أستغفر الله وأتوب إليه',100]
+    ['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','We have entered the morning and the whole kingdom belongs to Allah. All praise is for Allah. None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things competent.',1],
+    ['اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور','O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the resurrection.',1],
+    ['اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً','O Allah, I ask You for beneficial knowledge, pure provision, and accepted deeds.',1],
+    [IKHLAS[0],IKHLAS[1],3],[FALAQ[0],FALAQ[1],3],[NAS[0],NAS[1],3],
+    ['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم','In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',3],
+    ['أعوذ بكلمات الله التامات من شر ما خلق','I seek refuge in the perfect words of Allah from the evil of what He has created.',3],
+    ['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً','I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet.',3],
+    ['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم','Allah is sufficient for me. None has the right to be worshipped except Him. Upon Him I rely, and He is the Lord of the mighty Throne.',7],
+    ['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things competent.',10],
+    ['سبحان الله وبحمده','SubhanAllah wa bihamdihi (Glory and praise be to Allah).',100],
+    ['أستغفر الله وأتوب إليه','Astaghfirullah wa atubu ilayh (I seek Allah\'s forgiveness and repent to Him).',100]
   ],
   evening:[
-    ['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1],
-    ['اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير',1],
-    ['اللهم إني أمسيت أشهدك، وأشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمداً عبدك ورسولك',4],
-    [IKHLAS,3],[FALAQ,3],[NAS,3],
-    ['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],
-    ['أعوذ بكلمات الله التامات من شر ما خلق',3],
-    ['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً',3],
-    ['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم',7],
-    ['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',10],
-    ['سبحان الله وبحمده',100],
-    ['أستغفر الله وأتوب إليه',100]
+    ['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','We have entered the evening and the whole kingdom belongs to Allah. All praise is for Allah. None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things competent.',1],
+    ['اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير','O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is the final return.',1],
+    ['اللهم إني أمسيت أشهدك، وأشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمداً عبدك ورسولك','O Allah, I have entered the evening calling You, the bearers of Your Throne, Your angels, and all Your creation to witness that You are Allah, none has the right to be worshipped except You, alone, without partner, and that Muhammad is Your servant and Messenger.',4],
+    [IKHLAS[0],IKHLAS[1],3],[FALAQ[0],FALAQ[1],3],[NAS[0],NAS[1],3],
+    ['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم','In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',3],
+    ['أعوذ بكلمات الله التامات من شر ما خلق','I seek refuge in the perfect words of Allah from the evil of what He has created.',3],
+    ['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً','I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet.',3],
+    ['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم','Allah is sufficient for me. None has the right to be worshipped except Him. Upon Him I rely, and He is the Lord of the mighty Throne.',7],
+    ['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','None has the right to be worshipped except Allah, alone, without partner. To Him belongs all sovereignty and praise, and He is over all things competent.',10],
+    ['سبحان الله وبحمده','SubhanAllah wa bihamdihi (Glory and praise be to Allah).',100],
+    ['أستغفر الله وأتوب إليه','Astaghfirullah wa atubu ilayh (I seek Allah\'s forgiveness and repent to Him).',100]
   ]
 };
 let adhkarType='morning';
 function renderAdhkar(type){
   adhkarType=type;
-  document.getElementById('adhkarToggle').textContent=
-    type==='morning'?'🌙 عرض أذكار المساء':'☀️ عرض أذكار الصباح';
-  document.getElementById('adhkarList').innerHTML=ADHKAR[type].map(([txt,left])=>
-    `<div class="dhikr-card" data-left="${left}" onclick="tapDhikrCard(this)"><div>${txt}</div><span class="dhikr-left">المتبقي: ${left}</span></div>`
+  document.getElementById('adhkarToggle').textContent=type==='morning'
+    ?(isEn()?'🌙 Show Evening Adhkar':'🌙 عرض أذكار المساء')
+    :(isEn()?'☀️ Show Morning Adhkar':'☀️ عرض أذكار الصباح');
+  document.getElementById('adhkarList').innerHTML=ADHKAR[type].map(([ar,en,left])=>
+    `<div class="dhikr-card" data-left="${left}" onclick="tapDhikrCard(this)"><div>${isEn()?en:ar}</div><span class="dhikr-left">${isEn()?'Left':'المتبقي'}: ${left}</span></div>`
   ).join('');
 }
 function toggleAdhkar(){
@@ -397,14 +475,21 @@ function tapDhikrCard(card){
   let left=Number(card.dataset.left||0);
   if(left<=0)return;
   left--;card.dataset.left=left;
-  card.querySelector('.dhikr-left').textContent=left===0?'تم ✓':'المتبقي: '+left;
+  card.querySelector('.dhikr-left').textContent=left===0?(isEn()?'Done ✓':'تم ✓'):(isEn()?'Left: ':'المتبقي: ')+left;
   if(left===0)card.classList.add('done');
   navigator.vibrate?.(20);
 }
 const TASBIH_PHRASES=[
-  'سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله',
-  'لا حول ولا قوة إلا بالله','اللهم صلِّ على محمد','سبحان الله وبحمده',
-  'سبحان الله العظيم','يا حي يا قيوم برحمتك أستغيث'
+  ['سبحان الله','SubhanAllah'],
+  ['الحمد لله','Alhamdulillah'],
+  ['الله أكبر','Allahu Akbar'],
+  ['لا إله إلا الله','La ilaha illallah'],
+  ['أستغفر الله','Astaghfirullah'],
+  ['لا حول ولا قوة إلا بالله','La hawla wa la quwwata illa billah'],
+  ['اللهم صلِّ على محمد','Allahumma salli ala Muhammad'],
+  ['سبحان الله وبحمده','SubhanAllah wa bihamdihi'],
+  ['سبحان الله العظيم','SubhanAllahil Azim'],
+  ['يا حي يا قيوم برحمتك أستغيث','Ya Hayyu Ya Qayyum, bi rahmatika astaghith']
 ];
 let tasbihCount=0,tasbihIndex=0;
 function updateTasbihRing(){
@@ -414,45 +499,40 @@ function updateTasbihRing(){
   document.getElementById('tasbihCount').style.background=
     `conic-gradient(#22c55e ${deg}deg,#14532d ${deg}deg)`;
 }
+function updateTasbihGoal(){
+  const el=document.getElementById('tasbihGoal');
+  if(!el||tasbihCount===0){if(el)el.textContent='';return;}
+  el.textContent=isEn()
+    ?(tasbihCount<33?`Goal 33 (${33-tasbihCount} left)`:tasbihCount<100?`Goal 100 (${100-tasbihCount} left)`:'Done 100 ✓')
+    :(tasbihCount<33?`الهدف 33 (باقي ${33-tasbihCount})`:tasbihCount<100?`الهدف 100 (باقي ${100-tasbihCount})`:'تم 100 ✓');
+}
 function tapTasbih(){
   tasbihCount++;
   document.getElementById('tasbihCount').textContent=tasbihCount;
-  document.getElementById('tasbihGoal').textContent=
-    tasbihCount<33?`الهدف 33 (باقي ${33-tasbihCount})`:
-    tasbihCount<100?`الهدف 100 (باقي ${100-tasbihCount})`:'تم 100 ✓';
+  updateTasbihGoal();
   updateTasbihRing();
   if(tasbihCount===33||tasbihCount===100)navigator.vibrate?.(200);
 }
 function resetTasbih(){
   tasbihCount=0;
   document.getElementById('tasbihCount').textContent=0;
-  document.getElementById('tasbihGoal').textContent='';
+  updateTasbihGoal();
   updateTasbihRing();
 }
 function nextTasbihPhrase(){
   tasbihIndex=(tasbihIndex+1)%TASBIH_PHRASES.length;
-  document.getElementById('tasbihText').textContent=TASBIH_PHRASES[tasbihIndex];
+  document.getElementById('tasbihText').textContent=TASBIH_PHRASES[tasbihIndex][isEn()?1:0];
   resetTasbih();
 }
 
 /* الألعاب الإضافية */
 let snakeTimer=null,jumpRaf=null;
 function openMiniGame(name){
-  ['rps','snake','jump'].forEach(g=>{
+  ['snake','jump'].forEach(g=>{
     document.getElementById('mini-'+g).style.display=g===name?'block':'none';
     document.getElementById('sub-'+g).classList.toggle('on',g===name);
   });
   if(name==='jump')drawJump();
-}
-let rpsMe=0,rpsPc=0;
-function playRps(me){
-  const icons=['✊','✋','✌️'],names=['حجرة','ورقة','مقص'];
-  const pc=Math.floor(Math.random()*3);
-  let res='تعادل 🤝';
-  if((me-pc+3)%3===1){res='فزت 🎉';rpsMe++;}
-  else if(me!==pc){res='خسرت 😅';rpsPc++;}
-  document.getElementById('rpsResult').innerHTML=`أنت ${icons[me]} ${names[me]} ضد ${icons[pc]} ${names[pc]}<br>${res}`;
-  document.getElementById('rpsScore').textContent=`أنت ${rpsMe} - ${rpsPc} الكمبيوتر`;
 }
 let snake=[],food={},dx=1,dy=0,snakePts=0;
 function setSnakeDir(x,y){if(dx!==-x||dy!==-y){dx=x;dy=y;}}
@@ -461,20 +541,20 @@ function startSnake(){
   food={x:12,y:7};dx=1;dy=0;snakePts=0;
   clearInterval(snakeTimer);
   snakeTimer=setInterval(stepSnake,150);
-  document.getElementById('snakeScore').textContent='النقاط: 0';
+  document.getElementById('snakeScore').textContent=isEn()?'Points: 0':'النقاط: 0';
 }
 function stepSnake(){
   const h={x:snake[0].x+dx,y:snake[0].y+dy};
   if(h.x<0||h.y<0||h.x>=15||h.y>=15||snake.some(s=>s.x===h.x&&s.y===h.y)){
     clearInterval(snakeTimer);
-    document.getElementById('snakeScore').textContent='انتهت اللعبة! نقاطك: '+snakePts;
+    document.getElementById('snakeScore').textContent=isEn()?'Game over! Points: '+snakePts:'انتهت اللعبة! نقاطك: '+snakePts;
     return;
   }
   snake.unshift(h);
   if(h.x===food.x&&h.y===food.y){
     snakePts++;
     food={x:Math.floor(Math.random()*15),y:Math.floor(Math.random()*15)};
-    document.getElementById('snakeScore').textContent='النقاط: '+snakePts;
+    document.getElementById('snakeScore').textContent=isEn()?'Points: '+snakePts:'النقاط: '+snakePts;
   }else snake.pop();
   const ctx=document.getElementById('snakeCanvas').getContext('2d');
   ctx.fillStyle='#0b1220';ctx.fillRect(0,0,300,300);
@@ -486,11 +566,16 @@ let jSpeed=6,jJumps=0,jObsIcon='🌵',jGround=0;
 let jClouds=[{x:80,y:40},{x:260,y:70},{x:420,y:30}];
 let jBest=Number(localStorage.getItem('jumpBest')||0);
 document.getElementById('jumpBest').textContent=jBest;
+function jumpScoreText(){
+  return isEn()
+    ?`Points: ${jPts} | 🏆 Best: <span id="jumpBest">${jBest}</span>`
+    :`النقاط: ${jPts} | 🏆 الأعلى: <span id="jumpBest">${jBest}</span>`;
+}
 function jumpAction(){
   if(jOver){
     jY=175;jVy=0;jObs=480;jPts=0;jOver=false;jSpeed=6;jJumps=0;jObsIcon='🌵';
-    document.getElementById('jumpBtn').textContent='⬆️ اقفز / قفزة مزدوجة';
-    document.getElementById('jumpScore').innerHTML=`النقاط: 0 | 🏆 الأعلى: <span id="jumpBest">${jBest}</span>`;
+    document.getElementById('jumpBtn').textContent=isEn()?'⬆️ Jump / Double Jump':'⬆️ اقفز / قفزة مزدوجة';
+    document.getElementById('jumpScore').innerHTML=jumpScoreText();
     loopJump();return;
   }
   if(jJumps<2){jVy=jJumps===0?-13:-11;jJumps++;}
@@ -509,7 +594,7 @@ function loopJump(){
     jPts++;
     if(jPts%5===0)jSpeed=Math.min(jSpeed+0.7,13);
     if(jPts>jBest){jBest=jPts;localStorage.setItem('jumpBest',jBest);}
-    document.getElementById('jumpScore').innerHTML=`النقاط: ${jPts} | 🏆 الأعلى: <span id="jumpBest">${jBest}</span>`;
+    document.getElementById('jumpScore').innerHTML=jumpScoreText();
   }
   const hitY=jObsIcon==='🌵'?145:158;
   if(jObs<100&&jObs>65&&jY>hitY)jOver=true;
@@ -518,10 +603,10 @@ function loopJump(){
   else{
     jumpRaf=null;
     navigator.vibrate?.(200);
-    document.getElementById('jumpBtn').textContent='🔄 إعادة اللعب';
+    document.getElementById('jumpBtn').textContent=isEn()?'🔄 Play Again':'🔄 إعادة اللعب';
     ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,480,240);
     ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.textAlign='center';
-    ctx.fillText('انتهت اللعبة! نقاطك '+jPts,240,130);
+    ctx.fillText(isEn()?'Game Over! Points '+jPts:'انتهت اللعبة! نقاطك '+jPts,240,130);
     ctx.textAlign='left';
   }
 }
@@ -562,7 +647,7 @@ function addAiMsg(text,me,sources=[]){
     const box=document.createElement('div');
     box.className='sources';
     const strong=document.createElement('strong');
-    strong.textContent='المصادر:';
+    strong.textContent=isEn()?'Sources:':'المصادر:';
     box.appendChild(strong);
     sources.forEach(s=>{
       if(!s?.url)return;
@@ -592,19 +677,20 @@ function quickAsk(text){
 }
 function tryLocalMath(query){
   const pct=query.match(/(\d+(?:\.\d+)?)\s*%\s*(?:من|of)\s*(\d+(?:\.\d+)?)/i);
-  if(pct)return 'النتيجة: '+((Number(pct[1])/100)*Number(pct[2]));
+  if(pct)return (isEn()?'Result: ':'النتيجة: ')+((Number(pct[1])/100)*Number(pct[2]));
   const clean=query.replace(/^(احسب|calculate)\s*/i,'').trim();
   if(/^[0-9+\-*/().\s]+$/.test(clean)&&/[+\-*/]/.test(clean)){
     try{
       const result=Function('"use strict"; return ('+clean+')')();
-      if(typeof result==='number'&&Number.isFinite(result))return 'النتيجة: '+result;
+      if(typeof result==='number'&&Number.isFinite(result))return (isEn()?'Result: ':'النتيجة: ')+result;
     }catch{}
   }
   return '';
 }
 async function searchSources(query,signal){
   try{
-    const url='https://ar.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=3&search='+encodeURIComponent(query);
+    const wiki=isEn()?'en':'ar';
+    const url='https://'+wiki+'.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=3&search='+encodeURIComponent(query);
     const res=await fetch(url,{signal});
     if(!res.ok)return[];
     const data=await res.json();
@@ -622,7 +708,7 @@ async function askAI(){
   addAiMsg(q,true);
   inp.value='';
   sendBtn.disabled=true;
-  const wait=addAiMsg('يبحث ويجيب... 🤔',false);
+  const wait=addAiMsg(isEn()?'Searching and answering... 🤔':'يبحث ويجيب... 🤔',false);
   const mathAns=tryLocalMath(q);
   let answer='',sources=[];
   if(mathAns){
@@ -657,9 +743,9 @@ ${q}`;
       if(r.ok)answer=(await r.text()).trim().slice(0,3000);
     }catch{}finally{clearTimeout(timeout);}
     if(!answer&&sources.length){
-      answer='نتائج البحث في ويكيبيديا العربية:\n'+sources.map(s=>`• ${s.title}${s.snippet?': '+s.snippet:''}`).join('\n');
+      answer=(isEn()?'Wikipedia results:\n':'نتائج البحث في ويكيبيديا العربية:\n')+sources.map(s=>`• ${s.title}${s.snippet?': '+s.snippet:''}`).join('\n');
     }else if(!answer){
-      answer='تعذر الحصول على إجابة حالياً، جرّب مرة ثانية بعد شوي.';
+      answer=isEn()?'Could not get an answer right now, try again soon.':'تعذر الحصول على إجابة حالياً، جرّب مرة ثانية بعد شوي.';
     }
   }
   wait.remove();
@@ -680,7 +766,7 @@ function startImgCooldown(seconds=10){
   const label=document.getElementById('imgCooldown');
   let left=seconds;
   btn.disabled=true;
-  label.textContent=`انتظر ${left} ثواني قبل التوليد التالي`;
+  label.textContent=isEn()?`Wait ${left}s before next generation`:`انتظر ${left} ثواني قبل التوليد التالي`;
   clearInterval(imgCooldownTimer);
   imgCooldownTimer=setInterval(()=>{
     left--;
@@ -689,7 +775,7 @@ function startImgCooldown(seconds=10){
       btn.disabled=false;
       label.textContent='';
     }else{
-      label.textContent=`انتظر ${left} ثواني قبل التوليد التالي`;
+      label.textContent=isEn()?`Wait ${left}s before next generation`:`انتظر ${left} ثواني قبل التوليد التالي`;
     }
   },1000);
 }
@@ -704,7 +790,7 @@ document.getElementById('imgBtn').onclick=async()=>{
   box.style.display='none';
   let idea=raw;
   if(/[\u0600-\u06FF]/.test(raw)){
-    wait.textContent='أترجم وصفك وأجهّزه... ✍️';
+    wait.textContent=isEn()?'Translating your description... ✍️':'أترجم وصفك وأجهّزه... ✍️';
     try{
       const ask='Translate this Arabic image idea into one detailed English image generation prompt. Reply with the prompt only, no explanation: '+raw;
       const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(ask));
@@ -714,11 +800,11 @@ document.getElementById('imgBtn').onclick=async()=>{
       }
     }catch{}
   }
-  wait.textContent='جاري توليد الصورة... 🎨';
+  wait.textContent=isEn()?'Generating image... 🎨':'جاري توليد الصورة... 🎨';
   const seed=Math.floor(Math.random()*999999);
   const finalPrompt=`${idea}, ${style}, masterpiece, best quality, no text, no watermark, no blurry, no deformed hands`;
   img.onload=()=>{wait.textContent='';box.style.display='block';startImgCooldown(10);};
-  img.onerror=()=>{wait.textContent='تعذر توليد الصورة حالياً، جرّب بعد شوي.';startImgCooldown(10);};
+  img.onerror=()=>{wait.textContent=isEn()?'Could not generate image right now, try again soon.':'تعذر توليد الصورة حالياً، جرّب بعد شوي.';startImgCooldown(10);};
   img.src=`https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${w}&height=${h}&model=flux&nologo=true&enhance=true&seed=${seed}`;
 };
 async function downloadGeneratedImage(){
@@ -737,6 +823,7 @@ async function downloadGeneratedImage(){
     window.open(img.src,'_blank','noopener,noreferrer');
   }
 }
+applyExtraLang();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
