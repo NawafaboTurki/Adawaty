@@ -710,7 +710,7 @@ async function searchSources(query,signal){
     return titles.map((title,i)=>({title,snippet:snippets[i]||'',url:links[i]||''})).filter(x=>x.url);
   }catch{return[];}
 }
-async function askAI(){
+function tryLocalChat(q){const s=q.trim().toLowerCase().replace(/[؟?!.,،]/g,'');const en=/[a-z]/.test(s);if(/^(مرحبا|هلا|السلام عليكم|سلام|هاي|hello|hi|hey)$/.test(s))return en?'Hello! How can I help you today?':'هلا فيك! كيف أقدر أساعدك اليوم؟';if(/^(شكرا|مشكور|thanks|thank you)$/.test(s))return en?'You are welcome!':'العفو! أي خدمة ثانية؟';if(/(من انت|من أنت|وش اسمك|ما اسمك|who are you)/.test(s))return en?'I am the Adawaty assistant. I can answer questions, search Wikipedia, and solve math.':'أنا مساعد أدواتي. أقدر أجاوب على أسئلتك، وأبحث في ويكيبيديا، وأحل الرياضيات.';if(/(وش تقدر|ماذا تستطيع|what can you do)/.test(s))return en?'Ask me a question or a math problem.':'اسألني سؤال عام أو مسألة رياضيات.';return '';}async function askAI(){
   const inp=document.getElementById('aiInput');
   const sendBtn=document.getElementById('aiSend');
   const q=inp.value.trim();
@@ -721,7 +721,7 @@ async function askAI(){
   inp.value='';
   sendBtn.disabled=true;
   const wait=addAiMsg(isEn()?'Searching and answering... 🤔':'يبحث ويجيب... 🤔',false);
-  const mathAns=tryLocalMath(q);
+  const mathAns=tryLocalChat(q)||tryLocalMath(q);
   let answer='',sources=[];
   if(mathAns){
     answer=mathAns;
