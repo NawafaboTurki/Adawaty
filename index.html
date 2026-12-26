@@ -306,7 +306,7 @@ function switchSection(name){
 window.showDeen=()=>switchSection('deen');
 const appTab=window.tab;
 window.tab=function(name){
-  if(typeof appTab==='function')appTab(name);
+try{  if(typeof appTab==='function')appTab(name);} catch(e) {} 
   switchSection(name);
 };
 
