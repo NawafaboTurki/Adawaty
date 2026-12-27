@@ -752,7 +752,7 @@ ${mem||'لا توجد'}
 ${q}`;
     const timeout=setTimeout(()=>aiController.abort(),30000);
     try{
-      const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=glm',{signal:aiController.signal});
+      const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt),{signal:aiController.signal});
       if(r.ok)answer=(await r.text()).trim().slice(0,3000);
     }catch{}finally{clearTimeout(timeout);}
     if(!answer&&sources.length){
@@ -806,7 +806,7 @@ document.getElementById('imgBtn').onclick=async()=>{
     wait.textContent=isEn()?'Translating your description... ✍️':'أترجم وصفك وأجهّزه... ✍️';
     try{
       const ask='Translate this Arabic image idea into one detailed English image generation prompt. Reply with the prompt only, no explanation: '+raw;
-      const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(ask)+'?model=glm'));
+      const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(ask)));
       if(r.ok){
         const translated=(await r.text()).trim();
         if(translated)idea=translated.slice(0,500);
