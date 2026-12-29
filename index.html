@@ -75,7 +75,8 @@ canvas{border-radius:16px;max-width:100%;height:auto}
 #tasbeehWrap{width:210px;height:210px;margin:14px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#fbbf24 calc(var(--p,0)*1%),rgba(255,255,255,.12) 0);box-shadow:0 0 45px rgba(52,211,153,.45),0 18px 40px rgba(0,0,0,.45)}
 #tasbeehBtn{width:188px;height:188px;margin:0;border-radius:50%;font-size:58px;font-weight:900;background:radial-gradient(circle at 35% 28%,#6ee7b7,#059669 55%,#064e3b);border:2px solid rgba(251,191,36,.65);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -18px 30px rgba(0,0,0,.35)}
 #tasbeehBtn:active{transform:scale(.96)}
-#qiblaArrow{font-size:64px;display:inline-block;transition:transform .15s linear}
+#qiblaArrow{font-size:64px;display:inline-block;transition:transform .08s linear;will-change:transform}
+#qiblaRes{min-height:58px;display:flex;align-items:center;justify-content:center;line-height:1.7}
 .dhikrItem{position:relative;background:linear-gradient(160deg,rgba(6,78,59,.55),rgba(15,23,42,.75));border:1px solid rgba(251,191,36,.35);border-radius:22px;padding:18px 16px 16px;margin:14px 0 10px;text-align:start;line-height:1.9;font-size:16px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.35)}
 .dhikrItem::before{content:attr(data-num);position:absolute;top:-11px;inset-inline-start:16px;background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;font-size:12px;font-weight:900;padding:2px 12px;border-radius:99px;box-shadow:0 6px 16px rgba(245,158,11,.45)}
 .dhikrItem.done{border-color:#34d399;background:linear-gradient(160deg,rgba(5,150,105,.45),rgba(15,23,42,.8))}
@@ -263,7 +264,7 @@ function dhikrTap(i){if(adhkarRemaining[i]<=0)return;adhkarRemaining[i]--;$('dhi
 function showAdhkar(type){renderAdhkar(type)}
 function showOtherAdhkar(){$('adhkarBox').innerHTML='<div class="adhkarTitle" style="margin-top:16px">📿 أذكار أخرى</div><div class="row"><button onclick="renderAdhkar(\'afterPrayer\')">🕌 بعد الصلاة</button><button onclick="renderAdhkar(\'sleep\')">😴 النوم</button></div><div class="row"><button onclick="renderAdhkar(\'wake\')">🌅 الاستيقاظ</button><button onclick="renderAdhkar(\'home\')">🏠 الدخول والخروج</button></div>'}
 async function prayerIt(){let city=$('prayerCity').value.trim();if(!city){toast('اكتب مدينتك');return}$('prayerRes').innerHTML='<p style="font-weight:800">يجيب المواقيت...</p>';try{let r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Saudi%20Arabia&method=4');let j=await r.json();let t=j.data.timings;let rows=[['الفجر 🌅',t.Fajr],['الشروق ☀️',t.Sunrise],['الظهر 🌤️',t.Dhuhr],['العصر 🌥️',t.Asr],['المغرب 🌇',t.Maghrib],['العشاء 🌙',t.Isha]];let now=new Date(),nowMin=now.getHours()*60+now.getMinutes();let nextIndex=rows.findIndex(x=>{let[h,m]=x[1].split(':').map(Number);return h*60+m>nowMin});let remainText='';if(nextIndex>=0){let[h,m]=rows[nextIndex][1].split(':').map(Number);let diff=h*60+m-nowMin;remainText='الصلاة الجاية '+rows[nextIndex][0]+' بعد '+(Math.floor(diff/60)?Math.floor(diff/60)+' ساعة و':'')+(diff%60)+' دقيقة'}else{nextIndex=0;remainText='الصلاة الجاية الفجر بكرة بإذن الله'}$('prayerRes').innerHTML='<div class="prayerHead">🕌 مواقيت '+city+'</div><div class="prayerSub">'+j.data.date.hijri.day+' '+j.data.date.hijri.month.ar+' '+j.data.date.hijri.year+'هـ • '+remainText+'</div>'+rows.map((x,i)=>'<div class="prayerRow '+(i==nextIndex?'nextPrayer':'')+'"><span>'+x[0]+(i==nextIndex?'<span class="nextBadge">الجاية</span>':'')+'</span><span class="ptime">'+x[1]+'</span></div>').join('')}catch(e){$('prayerRes').innerHTML='<p style="font-weight:800">تعذر جلب المواقيت، تأكد من اسم المدينة والنت</p>'}}
-let qiblaBearing=null,qiblaListening=false,qiblaVibrated=false;
+let qiblaBearing=null,qiblaListening=false,qiblaVibrated=false,qiblaHeading=null,qiblaLastText='';
 async function qiblaIt(){
 if(!navigator.geolocation){toast('جهازك ما يدعم تحديد الموقع');return}
 $('qiblaRes').textContent='يحدد موقعك...';
@@ -271,27 +272,43 @@ navigator.geolocation.getCurrentPosition(async p=>{
 let lat=p.coords.latitude*Math.PI/180,lon=p.coords.longitude*Math.PI/180,kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180;
 let y=Math.sin(kLon-lon),x=Math.cos(lat)*Math.tan(kLat)-Math.sin(lat)*Math.cos(kLon-lon);
 qiblaBearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
+qiblaHeading=null;qiblaLastText='';
 $('qiblaArrow').textContent='⬆️';
-$('qiblaArrow').style.transform='rotate('+qiblaBearing+'deg)';
-$('qiblaRes').textContent='القبلة باتجاه '+Math.round(qiblaBearing)+'°، لف جوالك والسهم بيتحرك معك';
+$('qiblaRes').textContent='حرّك جوالك على شكل رقم 8 مرتين لمعايرة البوصلة، بعدين لف على مهلك';
 if(typeof DeviceOrientationEvent!='undefined'&&typeof DeviceOrientationEvent.requestPermission=='function'){try{await DeviceOrientationEvent.requestPermission()}catch(e){}}
-if(!qiblaListening){qiblaListening=true;window.addEventListener('deviceorientationabsolute',onQiblaOrientation,true);window.addEventListener('deviceorientation',onQiblaOrientation,true)}
-},()=>{$('qiblaRes').textContent='لازم تسمح بالموقع عشان نحدد القبلة'})}
+if(!qiblaListening){
+qiblaListening=true;
+if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onQiblaOrientation,true);
+else window.addEventListener('deviceorientation',onQiblaOrientation,true);
+}
+},()=>{$('qiblaRes').textContent='لازم تسمح بالموقع عشان نحدد القبلة'},
+{enableHighAccuracy:true,timeout:15000})}
 function onQiblaOrientation(e){
 if(qiblaBearing==null)return;
 let heading=null;
-if(typeof e.webkitCompassHeading=='number')heading=e.webkitCompassHeading;
+if(typeof e.webkitCompassHeading=='number'&&e.webkitCompassHeading>=0)heading=e.webkitCompassHeading;
 else if(e.alpha!=null)heading=(360-e.alpha)%360;
-if(heading==null)return;
-let diff=((qiblaBearing-heading)+540)%360-180;
-$('qiblaArrow').style.transform='rotate('+diff+'deg)';
-if(Math.abs(diff)<=5){
-$('qiblaRes').textContent='🕋 أنت باتجاه القبلة الحين، تقبل الله';
+if(heading==null||isNaN(heading))return;
+let screenAngle=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+heading=(heading+screenAngle+360)%360;
+if(qiblaHeading==null)qiblaHeading=heading;
+else{
+let delta=((heading-qiblaHeading)+540)%360-180;
+if(Math.abs(delta)<0.4)return;
+qiblaHeading=(qiblaHeading+delta*0.18+360)%360;
+}
+let diff=((qiblaBearing-qiblaHeading)+540)%360-180;
+$('qiblaArrow').style.transform='rotate('+diff.toFixed(1)+'deg)';
+let text;
+if(Math.abs(diff)<=3){
+text='🕋 أنت باتجاه القبلة الحين، تقبل الله';
 if(!qiblaVibrated){qiblaVibrated=true;if(navigator.vibrate)navigator.vibrate([90,60,90])}
 }else{
 qiblaVibrated=false;
-$('qiblaRes').textContent='لف جوالك '+(diff>0?'يمين':'يسار')+' '+Math.round(Math.abs(diff))+'° والسهم بيوصلك للقبلة';
-}}
+text='لف جوالك '+(diff>0?'يمين':'يسار')+' '+Math.round(Math.abs(diff))+'° والسهم بيوصلك للقبلة';
+}
+if(text!==qiblaLastText){qiblaLastText=text;$('qiblaRes').textContent=text}
+}
 async function weatherIt(){let city=$('weatherCity').value.trim();if(!city){toast('اكتب مدينتك');return}$('weatherRes').style.display='block';$('weatherRes').textContent='يجيب الطقس...';try{let g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=ar')).json();if(!g.results||!g.results.length)throw 0;let place=g.results[0];let w=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4')).json();let days=w.daily.time.map((d,i)=>new Intl.DateTimeFormat('ar',{weekday:'long'}).format(new Date(d+'T12:00:00'))+': '+Math.round(w.daily.temperature_2m_min[i])+'° إلى '+Math.round(w.daily.temperature_2m_max[i])+'°').join('\n');$('weatherRes').textContent='🌤️ طقس '+place.name+'\nالحين: '+Math.round(w.current.temperature_2m)+'°\nالرطوبة: '+w.current.relative_humidity_2m+'%\nالرياح: '+Math.round(w.current.wind_speed_10m)+' كم/س\n\n'+days}catch(e){$('weatherRes').textContent='تعذر جلب الطقس، تأكد من اسم المدينة والنت'}}
 function hijriParts(date){let parts=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date);let o={};parts.forEach(p=>o[p.type]=parseInt(p.value));return o}
 function daysUntilHijri(month,day){let today=new Date();today.setHours(12,0,0,0);for(let i=0;i<400;i++){let d=new Date(today.getTime()+i*86400000);let h=hijriParts(d);if(h.month==month&&h.day==day)return{days:i,date:d}}return null}
